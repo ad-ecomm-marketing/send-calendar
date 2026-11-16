@@ -25,6 +25,8 @@
   --c-mprosp:#fbedc9; --c-mprosp-fg:#6e4d00; --c-mprosp-bar:#d39400;
   --c-mpart:#ece0f5; --c-mpart-fg:#55336f; --c-mpart-bar:#8a5bb0;
   --c-all:#e3e9ec; --c-all-fg:#2f4049; --c-all-bar:#5f7682;
+  --c-mem:#f2d27e; --c-mem-fg:#4f3600; --c-mem-bar:#a06f00;
+  --c-sup:#b3d3a9; --c-sup-fg:#1c3a17; --c-sup-bar:#2c5025;
   --c-assoc:#d8f0ed; --c-assoc-fg:#1a5850; --c-assoc-bar:#2f8f84;
   --c-pub:#f7e1ea; --c-pub-fg:#7d1f45; --c-pub-bar:#b8466f;
   --c-event-fg:#3f4a3c;
@@ -38,6 +40,8 @@
   --c-mprosp:#3a2f12; --c-mprosp-fg:#f4d58a; --c-mprosp-bar:#F2A900;
   --c-mpart:#2e2238; --c-mpart-fg:#dcc2ef; --c-mpart-bar:#b58ad8;
   --c-all:#22292c; --c-all-fg:#c4d2d8; --c-all-bar:#93aab5;
+  --c-mem:#4d3b0c; --c-mem-fg:#fbe2a0; --c-mem-bar:#e0a91f;
+  --c-sup:#2a4a2b; --c-sup-fg:#cdeec2; --c-sup-bar:#79bd6c;
   --c-assoc:#16302d; --c-assoc-fg:#a6e0d8; --c-assoc-bar:#5cc3b6;
   --c-pub:#3a1a27; --c-pub-fg:#f2b8cf; --c-pub-bar:#e07aa3;
   --c-event-fg:#c9d4c6; color-scheme:dark}}
@@ -51,7 +55,7 @@ button,input,select{font:inherit}
 .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--band);color:var(--onband);padding:18px 22px;border-radius:8px;border-bottom:4px solid var(--gold)}
 .brand{display:flex;flex-direction:column;gap:8px;min-width:0}
-.brand img{height:34px;width:auto;max-width:100%;display:block}
+.brand img{height:42px;width:auto;max-width:100%;display:block;align-self:flex-start;object-fit:contain;object-position:left center}
 h1{font-family:var(--display);font-weight:800;font-size:1.55rem;letter-spacing:-.01em;margin:0;color:var(--onband)}
 .sub{margin:0;color:var(--onband);opacity:.92;font-size:.98rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--stone);display:inline-block}
@@ -77,6 +81,7 @@ header .btn.primary{background:var(--gold);border-color:var(--gold);color:#333F4
 .fbtn[aria-pressed="true"]{border-color:var(--green);color:var(--fg);font-weight:600;background:var(--soft)}
 .legend .static{display:inline-flex;align-items:center;gap:6px;padding:3px 6px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:0}
+.fbtn .sw{width:18px;height:14px;border-radius:2px;border-left:4px solid}
 .filtered .fbtn[aria-pressed="false"]{opacity:.55}
 .hint{font-size:.95rem;color:var(--muted);margin:0}
 kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--soft)}
@@ -120,6 +125,8 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .mprosp{background:var(--c-mprosp);color:var(--c-mprosp-fg);border-color:var(--c-mprosp-bar)}
 .mpart{background:var(--c-mpart);color:var(--c-mpart-fg);border-color:var(--c-mpart-bar)}
 .all{background:var(--c-all);color:var(--c-all-fg);border-color:var(--c-all-bar)}
+.mem{background:var(--c-mem);color:var(--c-mem-fg);border-color:var(--c-mem-bar)}
+.sup{background:var(--c-sup);color:var(--c-sup-fg);border-color:var(--c-sup-bar)}
 .assoc{background:var(--c-assoc);color:var(--c-assoc-fg);border-color:var(--c-assoc-bar)}
 .pub{background:var(--c-pub);color:var(--c-pub-fg);border-color:var(--c-pub-bar)}
 .ev .ch{display:block;width:fit-content;font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;opacity:.85}
@@ -176,7 +183,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   .deskhint{display:none}.phonehint{display:block}.dk{display:none}.ph{display:inline}
   body{padding-block:12px 32px}
   header{padding:16px;gap:12px}
-  .brand img{height:28px}
+  .brand img{height:32px}
   h1{font-size:1.35rem}
   .nav{width:100%;flex-direction:column;align-items:stretch}
   .navbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -219,14 +226,15 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </header>
 
   <div class="legend" id="legend">
-    <button class="kkbtn" type="button" id="kkBtn" aria-pressed="false">Needs Kelly K <span class="n" id="kkCount" hidden></span></button>
+    <button class="kkbtn" type="button" id="kkBtn" aria-pressed="false">Needs IESD approval <span class="n" id="kkCount" hidden></span></button>
     <span class="lbl">Show:</span>
     <button class="fbtn" type="button" data-aud="nonad" aria-pressed="false"><i class="sw nonad"></i>Non-AD Supplier Prospects</button>
     <button class="fbtn" type="button" data-aud="adsup" aria-pressed="false"><i class="sw adsup"></i>AD Supplier Prospects</button>
     <button class="fbtn" type="button" data-aud="mprosp" aria-pressed="false"><i class="sw mprosp"></i>Member Prospects</button>
     <button class="fbtn" type="button" data-aud="mpart" aria-pressed="false"><i class="sw mpart"></i>Member Participants</button>
     <button class="fbtn" type="button" data-aud="assoc" aria-pressed="false"><i class="sw assoc"></i>AD Associates</button>
-    <button class="fbtn" type="button" data-aud="members,suppliers" aria-pressed="false"><i class="sw all"></i>Members / Suppliers</button>
+    <button class="fbtn" type="button" data-aud="members" aria-pressed="false"><i class="sw mem"></i>Members</button>
+    <button class="fbtn" type="button" data-aud="suppliers" aria-pressed="false"><i class="sw sup"></i>Suppliers</button>
     <button class="fbtn" type="button" data-aud="public" aria-pressed="false"><i class="sw pub"></i>Public / LinkedIn followers</button>
     <button class="linkbtn" type="button" id="showAll" hidden>Show all</button>
     <span class="static"><i class="sw" style="background:var(--block);border:1px solid var(--blockfg)"></i>AD Connect blackout</span>
@@ -239,8 +247,8 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="fbtn" type="button" data-ch="dsc" aria-pressed="false">DSC post</button>
     <button class="fbtn" type="button" data-ch="other" aria-pressed="false">Other</button>
   </div>
-  <p class="hint phonehint">Tap an item to edit it or change its date. Swipe left or right to change months. Tap an audience above to show only theirs, or tap Needs Kelly K.</p>
-  <p class="hint deskhint"><span class="dragtip">Drag a block to move it (hold <kbd>Alt</kbd> while dragging to copy it). Hover to see notes. </span>Click a block to edit it. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes. Click an audience above to show only theirs, or click <b>Needs Kelly K</b> to see what Kelly Koch (IESD) has to approve.</p>
+  <p class="hint phonehint">Tap an item to edit it or change its date. Swipe left or right to change months. Tap an audience above to show only theirs, or tap Needs IESD approval.</p>
+  <p class="hint deskhint"><span class="dragtip">Drag a block to move it (hold <kbd>Alt</kbd> while dragging to copy it). Hover to see notes. </span>Click a block to edit it. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes. Click an audience above to show only theirs, or click <b>Needs IESD approval</b> to see what IESD has to approve.</p>
 
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
   <div class="agenda" id="agenda"></div>
@@ -248,7 +256,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   <ul class="notes">
     <li>No Friday sends. Follow-ups are the only exception.</li>
     <li>AD Connect blackouts apply to everyone except Non-AD Supplier Prospects (AD Associates included). November tease date is still TBD.</li>
-    <li>Kelly Koch (IESD) approves the date of any mass email to AD members or suppliers that includes IESD US. Not needed for Non-AD prospects, AD Associates, or sends limited to other divisions. If an approved email moves, it is flagged to re-check with her.</li>
+    <li>IESD approves the date of any mass email to AD members or suppliers that includes IESD US. Not needed for Non-AD prospects, AD Associates, or sends limited to other divisions. If an approved email moves, it is flagged to re-check with her.</li>
     <li>Blocks flagged in orange break one of these rules. A dot in the corner means the block has a note.</li>
   </ul>
 </div>
@@ -303,11 +311,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
         <label><input type="checkbox" id="div-canada"> Canada</label>
       </div>
     </fieldset>
-    <label id="f-kk-wrap">Kelly K approval
+    <label id="f-kk-wrap">IESD approval
       <select id="f-kk">
-        <option value="">Not sent to Kelly yet</option>
-        <option value="requested">Sent to Kelly, waiting</option>
-        <option value="approved">Kelly approved this date</option>
+        <option value="">Not sent to IESD yet</option>
+        <option value="requested">Sent to IESD, waiting</option>
+        <option value="approved">IESD approved this date</option>
       </select>
       <span class="kkwhy" id="f-kk-why"></span>
     </label>
@@ -353,8 +361,8 @@ var AUD={
   mprosp:{label:"Member Prospects",cls:"mprosp"},
   mpart:{label:"Member Participants",cls:"mpart"},
   assoc:{label:"AD Associates",cls:"assoc"},
-  members:{label:"Members",cls:"all"},
-  suppliers:{label:"Suppliers",cls:"all"},
+  members:{label:"Members",cls:"mem"},
+  suppliers:{label:"Suppliers",cls:"sup"},
   event:{label:"",cls:"event"},
   blackout:{label:"No sends",cls:"blkev"},
   public:{label:"Public / LinkedIn followers",cls:"pub"}
@@ -362,7 +370,7 @@ var AUD={
 var STATUS={planned:"Planned",drafting:"Drafting",review:"In review",approved:"Approved",sent:"Sent"};
 var DIVS=[["iesd","IESD US"],["isc","ISC US"],["bpt","BPT US"],["phcp","PHCP US"],["canada","Canada"]];
 var KK_AUDS=["adsup","mprosp","mpart","members","suppliers"];  /* AD members and suppliers. Not Non-AD prospects, not AD Associates */
-var KK={needed:"Needs Kelly K",requested:"Sent to Kelly K",approved:"Kelly K approved",redo:"Date moved: re-check with Kelly K"};
+var KK={needed:"Needs IESD approval",requested:"Sent to IESD",approved:"IESD approved",redo:"Date moved: re-check with IESD"};
 var kkOnly=false;
 var CH={email:"Email",linkedin:"LinkedIn",web:"Website",dsc:"DSC post",other:"Other"};
 var chfilter=[]; try{chfilter=JSON.parse(localStorage.getItem("live-cal-ch")||"[]")||[];}catch(e){chfilter=[];}
@@ -414,7 +422,7 @@ function evHtml(e){
     (e.note?'<span class="nt" aria-hidden="true"></span>':'')+(send&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
     (a.label&&e.aud!=="blackout"?'<small>'+esc(a.label)+(divLabel(e)?' \u00b7 '+esc(divLabel(e)):'')+'</small>':'')+
     (send?'<span class="st">'+esc(STATUS[st]||st)+'</span>':'')+
-    (kellyState(e)?'<span class="kk kk-'+kellyState(e)+'">'+esc(kellyState(e)==="approved"?"\u2713 Kelly K":kellyState(e)==="requested"?"Kelly K: sent":kellyState(e)==="redo"?"Kelly K: re-check date":"Needs Kelly K")+'</span>':'')+
+    (kellyState(e)?'<span class="kk kk-'+kellyState(e)+'">'+esc(kellyState(e)==="approved"?"\u2713 IESD approved":kellyState(e)==="requested"?"IESD: sent":kellyState(e)==="redo"?"IESD: re-check date":"Needs IESD approval")+'</span>':'')+
     (w.length?'<span class="w">! '+esc(w.join(", "))+'</span>':'')+'</button>';
 }
 function render(){
@@ -437,7 +445,7 @@ function render(){
     a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small></div><div class="list">'+
       (l.length?l.map(evHtml).join(""):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
-  $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing Kelly K':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
+  $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
   renderFilter();
 }
 function renderFilter(){
@@ -522,7 +530,7 @@ function describe(b,a){
   if(chOf(b)!==chOf(a))parts.push("changed "+q(a.title)+" to "+CH[chOf(a)]);
   if((b.note||"")!==(a.note||""))parts.push("updated the note on "+q(a.title));
   if((b.divisions||"all")!==(a.divisions||"all"))parts.push("set the divisions for "+q(a.title)+" to "+(divLabel(a)||"all divisions"));
-  if((b.kk_status||"")!==(a.kk_status||"")&&needsKelly(a))parts.push(a.kk_status==="approved"?"marked "+q(a.title)+" approved by Kelly K for "+nice(a.kk_date):a.kk_status==="requested"?"marked "+q(a.title)+" as sent to Kelly K":"cleared Kelly K's approval on "+q(a.title));
+  if((b.kk_status||"")!==(a.kk_status||"")&&needsKelly(a))parts.push(a.kk_status==="approved"?"marked "+q(a.title)+" approved by IESD for "+nice(a.kk_date):a.kk_status==="requested"?"marked "+q(a.title)+" as sent to IESD":"cleared IESD approval on "+q(a.title));
   return parts.join("; ");
 }
 function save(id,e,detail){
@@ -592,7 +600,7 @@ function openEditor(id,prefill){
 function closeEditor(){$("shade").hidden=true;editingId=null;}
 function updAud(){var a=$("f-aud").value, send=!(a==="event"||a==="blackout");$("f-status-wrap").style.visibility=send?"visible":"hidden";$("f-div-wrap").hidden=!send;
   var need=needsKelly({aud:a,divisions:getDivs(),channel:$("f-ch").value});$("f-kk-wrap").hidden=!need;
-  $("f-kk-why").textContent=need?"Goes to IESD US members or suppliers, so Kelly Koch (IESD) approves the date.":"";}
+  $("f-kk-why").textContent=need?"Goes to IESD US members or suppliers, so IESD approves the date.":"";}
 function getDivs(){var all=$("div-all").checked;if(all)return "all";var l=[];DIVS.forEach(function(d){if($("div-"+d[0]).checked)l.push(d[0]);});return l.length?l.join(","):"all";}
 function setDivs(v){var l=v==="all"?[]:v.split(",");$("div-all").checked=!l.length;DIVS.forEach(function(d){$("div-"+d[0]).checked=l.indexOf(d[0])>-1;});}
 document.addEventListener("change",function(ev){var t=ev.target;if(!t.closest||!t.closest("#f-divs"))return;
