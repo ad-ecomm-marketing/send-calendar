@@ -257,8 +257,8 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="fbtn" type="button" data-ch="other" aria-pressed="false">Other</button>
   </div>
   <details class="help"><summary>How to use</summary>
-  <p class="hint phonehint">Tap an item to edit it or change its date. Swipe left or right to change months. Tap an audience above to show only theirs, or tap Needs IESD approval.</p>
-  <p class="hint deskhint"><span class="dragtip">Drag a block to move it (hold <kbd>Alt</kbd> while dragging to copy it). Hover to see notes. </span>Click a block to edit it. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes. Click an audience above to show only theirs, or click <b>Needs IESD approval</b> to see what IESD has to approve.</p>
+  <p class="hint phonehint">Tap an item to edit it. Tap a color to filter.</p>
+  <p class="hint deskhint">Click an item to edit it. Drag to move it. Click a color to filter.</p>
   </details>
 
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
@@ -340,7 +340,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 <div class="shade" id="nameshade" hidden>
   <form class="panel" id="nameform" autocomplete="off">
     <h2>What's your name?</h2>
-    <p class="lead">It shows next to your changes in Recent changes, so the team knows who moved what. You only need to do this once on this computer.</p>
+    <p class="lead">So the team can see who made a change.</p>
     <label>Your name<input id="n-name" required maxlength="40" placeholder="e.g. Caroline"></label>
     <div class="row">
       <button class="btn" id="n-cancel" type="button">Cancel</button>
@@ -437,7 +437,7 @@ function linkedinSlot(k){
   if(chfilter.length&&chfilter.indexOf("linkedin")<0)return "";
   if(filter.length&&filter.indexOf("public")<0)return "";
   if(list().some(function(e){return e.date===k&&chOf(e)==="linkedin";}))return "";
-  return '<button type="button" class="slot" data-date="'+k+'">LinkedIn post<small>Weekly Friday slot · click to plan</small></button>';
+  return '<button type="button" class="slot" data-date="'+k+'">LinkedIn post</button>';
 }
 function render(){
   var y=ym.y,m=ym.m;
@@ -677,9 +677,9 @@ $("drawerClose").onclick=function(){$("drawer").hidden=true;};
 function rowToItem(r){return {date:r.date,aud:r.aud,title:r.title,note:r.note||"",sort:r.sort||0,status:r.status||"planned",channel:r.channel||"email",divisions:r.divisions||"all",kk_status:r.kk_status||"",kk_date:r.kk_date||"",updated_at:r.updated_at,updated_by:r.updated_by||""};}
 async function load(){
   var r=await sb.from("sends").select("*");
-  if(r.error){setStatus("Couldn’t reach the calendar database. Previews block this; open the hosted link.",false);return;}
+  if(r.error){setStatus("Couldn’t load the calendar. Reload the page.",false);return;}
   var next={}; r.data.forEach(function(row){next[row.id]=rowToItem(row);}); items=next; render();
-  setStatus("Live · "+r.data.length+" items",true);
+  setStatus("Up to date",true);
 }
 showWho(); render();
 (async function(){
@@ -691,7 +691,7 @@ showWho(); render();
     .on("postgres_changes",{event:"*",schema:"public",table:"sends"},function(p){
       if(p.eventType==="DELETE"){delete items[p.old.id];}
       else{items[p.new.id]=rowToItem(p.new);}
-      render(); setStatus("Live · "+Object.keys(items).length+" items",true);
+      render(); setStatus("Up to date",true);
       if(editingId&&!items[editingId])closeEditor();
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"changes"},function(p){
