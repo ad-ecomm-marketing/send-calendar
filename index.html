@@ -105,6 +105,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .ev .st{display:inline-block;margin-top:4px;font-size:.72em;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border:1px solid currentColor;border-radius:999px;padding:0 7px;opacity:.9}
 .ev .nt{position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.55}
 .ev.sent{opacity:.6}
+.ev.past{opacity:.5;filter:grayscale(1)}
+.ev.past:hover,.ev.past:focus-visible{opacity:.85}
+.slot{font-size:.82rem;line-height:1.3;padding:5px 8px;border-radius:4px;border:1px dashed var(--c-pub-bar);border-left:4px solid var(--c-pub-bar);background:transparent;color:var(--c-pub-fg);text-align:left;width:100%;cursor:pointer;font-family:inherit}
+.slot small{display:block;opacity:.8;font-size:.85em}
+.slot:hover,.slot:focus-visible{background:var(--c-pub);outline:none}
 .ev .kk{display:inline-block;margin:4px 0 0 4px;font-size:.72em;font-weight:700;border-radius:999px;padding:0 7px;border:1px solid var(--gold)}
 .kk-needed{background:var(--gold);color:#333F48}
 .kk-requested{background:transparent;color:inherit}
@@ -253,12 +258,6 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
   <div class="agenda" id="agenda"></div>
 
-  <ul class="notes">
-    <li>No Friday sends. Follow-ups are the only exception.</li>
-    <li>AD Connect blackouts apply to everyone except Non-AD Supplier Prospects (AD Associates included). November tease date is still TBD.</li>
-    <li>IESD approves the date of any mass email to AD members or suppliers that includes IESD US. Not needed for Non-AD prospects, AD Associates, or sends limited to other divisions. If an approved email moves, it is flagged to re-check with her.</li>
-    <li>Blocks flagged in orange break one of these rules. A dot in the corner means the block has a note.</li>
-  </ul>
 </div>
 
 <div class="shade" id="shade" hidden>
@@ -418,12 +417,21 @@ function showWho(){var w=$("whoami");w.innerHTML="";var b=document.createElement
 function evHtml(e){
   var a=AUD[e.aud]||AUD.members, w=warnings(e), send=isSend(e), st=e.status||"planned";
   var drag=e.aud!=="blackout";
-  return '<button type="button" class="ev '+a.cls+(send&&st==="sent"?" sent":"")+'" data-id="'+esc(e.id)+'"'+(drag?' draggable="true"':'')+'>'+
+  return '<button type="button" class="ev '+a.cls+(send&&st==="sent"?" sent":"")+(e.date&&e.date<key(new Date())?" past":"")+'" data-id="'+esc(e.id)+'"'+(drag?' draggable="true"':'')+'>'+
     (e.note?'<span class="nt" aria-hidden="true"></span>':'')+(send&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
     (a.label&&e.aud!=="blackout"?'<small>'+esc(a.label)+(divLabel(e)?' \u00b7 '+esc(divLabel(e)):'')+'</small>':'')+
     (send?'<span class="st">'+esc(STATUS[st]||st)+'</span>':'')+
     (kellyState(e)?'<span class="kk kk-'+kellyState(e)+'">'+esc(kellyState(e)==="approved"?"\u2713 IESD approved":kellyState(e)==="requested"?"IESD: sent":kellyState(e)==="redo"?"IESD: re-check date":"Needs IESD approval")+'</span>':'')+
     (w.length?'<span class="w">! '+esc(w.join(", "))+'</span>':'')+'</button>';
+}
+/* Weekly LinkedIn cadence: an open slot shows on every upcoming Friday that has no LinkedIn post yet */
+function linkedinSlot(k){
+  var d=parse(k); if(d.getDay()!==5||k<key(new Date()))return "";
+  if(kkOnly)return "";
+  if(chfilter.length&&chfilter.indexOf("linkedin")<0)return "";
+  if(filter.length&&filter.indexOf("public")<0)return "";
+  if(list().some(function(e){return e.date===k&&chOf(e)==="linkedin";}))return "";
+  return '<button type="button" class="slot" data-date="'+k+'">LinkedIn post<small>Weekly Friday slot · click to plan</small></button>';
 }
 function render(){
   var y=ym.y,m=ym.m;
@@ -435,7 +443,7 @@ function render(){
     var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=key(d);
     var cls=["cell"]; if(d.getMonth()!==m)cls.push("out"); if(d.getDay()===0||d.getDay()===6)cls.push("wk");
     var blk=isBlackout(k); if(blk)cls.push("blk"); if(k===today)cls.push("today");
-    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><b>'+d.getDate()+'</b>'+(blk?'<span class="tag">No sends</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+'</div>';
+    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><b>'+d.getDate()+'</b>'+(blk?'<span class="tag">No sends</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
   }
   $("grid").innerHTML=h;
   var a="";
@@ -443,7 +451,7 @@ function render(){
     var dt=new Date(y,m,dd), kk=key(dt), l=onDay(kk), wd=dt.getDay();
     var ac="aday"+(isBlackout(kk)?" blk":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length?"":" empty");
     a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small></div><div class="list">'+
-      (l.length?l.map(evHtml).join(""):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
+      (l.length||linkedinSlot(kk)?l.map(evHtml).join("")+linkedinSlot(kk):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
   $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
   renderFilter();
@@ -506,6 +514,7 @@ window.addEventListener("scroll",function(){tip.hidden=true;},true);
 
 /* ---- click / drag ---- */
 document.addEventListener("click",function(ev){var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
+  var sl=ev.target.closest(".slot");if(sl){openEditor(null);$("ftitle").textContent="Plan LinkedIn post";$("f-ch").value="linkedin";$("f-aud").value="public";$("f-title").value="LinkedIn post";$("f-date").value=sl.getAttribute("data-date");updAud();updWarn();$("f-title").select();return;}
   var ad=ev.target.closest(".addday");if(ad){openEditor(null);$("f-date").value=ad.getAttribute("data-date");updAud();updWarn();}});
 document.addEventListener("dragstart",function(ev){var b=ev.target.closest&&ev.target.closest(".ev");if(!b)return;tip.hidden=true;dragId=b.getAttribute("data-id");b.classList.add("dragging");try{ev.dataTransfer.setData("text/plain",dragId);ev.dataTransfer.effectAllowed="copyMove";}catch(e){}});
 document.addEventListener("dragend",function(){dragId=null;document.querySelectorAll(".dragging,.over").forEach(function(n){n.classList.remove("dragging","over");});});
