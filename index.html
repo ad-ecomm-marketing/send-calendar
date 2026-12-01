@@ -206,6 +206,47 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .ev .cc{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 4px;font-size:.72em;font-weight:700;opacity:.9}
 .ev .cc::before{content:"";width:11px;height:9px;border:1.5px solid currentColor;border-radius:3px 3px 3px 0}
 .ev.webinar{border:1px dashed currentColor;border-left:4px solid var(--gold)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.92rem}
+.kkbtn{white-space:nowrap}
+.fbar .search{flex:1;min-width:180px;max-width:360px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font-size:.95rem}
+.fbar .search:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.ftoggle{display:none;border-radius:999px}
+.ftoggle .n{background:var(--green);color:var(--bg);border-radius:999px;padding:0 7px;font-size:.85em;margin-left:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--green);border-radius:999px;padding:3px 12px;color:var(--fg);font-weight:600;cursor:pointer;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--green);color:var(--bg)}
+.pill.alert{border-color:var(--c-pub-bar);background:var(--c-pub);color:var(--c-pub-fg)}
+.overview{display:flex;flex-direction:column;gap:10px}
+.due{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--warnbg);border-left:4px solid var(--gold);border-radius:6px;padding:8px 12px;font-size:.92rem}
+.due b{color:var(--warn);white-space:nowrap}
+.duel{display:flex;flex-wrap:wrap;gap:6px}
+.duei{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;color:var(--fg);text-align:left;font-size:.9rem}
+.duei:hover{border-color:var(--green)}
+.duei small{color:var(--muted);margin-left:4px}
+.weeks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wkbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;background:var(--bg)}
+.wkbox h3,.sresults h3{font-family:var(--display);font-size:.92rem;color:var(--green);margin:0 0 6px;display:flex;align-items:baseline;gap:8px}
+.wkbox h3 small,.sresults h3 small{font-family:var(--body);font-weight:500;color:var(--muted);font-size:.85rem}
+.wkempty{margin:0;color:var(--muted);font-size:.9rem}
+.wki{display:grid;grid-template-columns:62px 14px 1fr;align-items:baseline;gap:6px;width:100%;background:none;border:0;border-radius:4px;padding:3px 4px;cursor:pointer;text-align:left;color:var(--fg);font-size:.92rem;line-height:1.3}
+.wki.wide{grid-template-columns:118px 14px 1fr}
+.wki:hover,.wki:focus-visible{background:var(--soft);outline:none}
+.wki .wd{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.86rem;white-space:nowrap}
+.wki .sw{align-self:center;width:12px;height:12px;border-left:4px solid}
+.wki .wt{min-width:0;overflow-wrap:anywhere}
+.wki .wt small{color:var(--muted);margin-left:6px;font-size:.84em}
+.wki.done{opacity:.55}
+.wki.mark .wt{color:var(--blockfg);font-weight:600}
+.sresults{border:1px solid var(--green);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.ev .tp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8em;opacity:.8;margin-top:2px;line-height:1.3}
+.ev .ow{display:inline-block;margin:4px 0 0 4px;font-size:.72em;font-weight:600;border-radius:999px;padding:0 7px;background:rgba(0,0,0,.08)}
+.ev .cc.new{background:var(--gold);color:#333F48;border-radius:999px;padding:0 7px;opacity:1}
+.cell.hol,.aday.hol{background:var(--weekend)}
+.tag.hol{color:var(--muted)}
+.holev{background:transparent;color:var(--muted);border:0;border-left:4px solid var(--stone);font-weight:bold}
+.grid.slimwk{grid-template-columns:.42fr repeat(5,minmax(0,1fr)) .42fr}
+.grid.slimwk .cell.wk .plus{display:none}
+.grid.slimwk .dow:first-child,.grid.slimwk .dow:nth-child(7){letter-spacing:0;padding-inline:6px}
+.err{color:var(--blockfg);font-size:.88rem;margin:0}
 .cell{cursor:pointer}
 .cell .ev,.cell .slot{cursor:pointer}
 .dnum{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -240,8 +281,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   .monthnav{justify-content:space-between;flex-wrap:nowrap}
   .monthnav .btn{min-width:44px;min-height:44px;font-size:1.2rem}
   #month{min-width:0;flex:1}
-  .legend{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:16px;padding-bottom:4px;scrollbar-width:none}
-  .legend::-webkit-scrollbar{display:none}
+  .legend{display:none}.legend.open{display:flex}
+  .ftoggle{display:inline-flex;align-items:center}
+  .fbar .search{order:9;flex-basis:100%;max-width:none}
+  .weeks{display:none}
+  .aday.wk.empty:not(.today){display:none}
   .fbtn,.legend .static,.legend .lbl,.linkbtn{flex:none;white-space:nowrap}
   .fbtn{border-color:var(--line);padding:6px 12px}
   .ev{padding:8px 10px}
@@ -274,9 +318,16 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     </div>
   </header>
 
-  <div class="legend" id="legend">
+  <div class="fbar" id="fbar">
     <button class="kkbtn" type="button" id="kkBtn" aria-pressed="false">Needs IESD approval <span class="n" id="kkCount" hidden></span></button>
-    <span class="lbl">Show:</span>
+    <button class="pill" type="button" id="mineBtn" aria-pressed="false" hidden>Mine</button>
+    <button class="pill alert" type="button" id="unreadBtn" hidden></button>
+    <button class="btn ftoggle" type="button" id="fToggle" aria-expanded="false" aria-controls="legend">Filters <span class="n" id="fCount" hidden></span></button>
+    <input class="search" id="search" type="search" placeholder="Search titles, topics, owners" aria-label="Search the calendar" autocomplete="off">
+  </div>
+  <div class="sresults" id="sresults" hidden></div>
+  <div class="legend" id="legend">
+    <span class="lbl">Audience:</span>
     <button class="fbtn" type="button" data-aud="nonad" aria-pressed="false"><i class="sw nonad"></i>Non-AD Supplier Prospects</button>
     <button class="fbtn" type="button" data-aud="adsup" aria-pressed="false"><i class="sw adsup"></i>AD Supplier Prospects</button>
     <button class="fbtn" type="button" data-aud="mprosp" aria-pressed="false"><i class="sw mprosp"></i>Member Prospects</button>
@@ -286,7 +337,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="fbtn" type="button" data-aud="suppliers" aria-pressed="false"><i class="sw sup"></i>Suppliers</button>
     <button class="fbtn" type="button" data-aud="public" aria-pressed="false"><i class="sw pub"></i>Public / LinkedIn followers</button>
     <button class="linkbtn" type="button" id="showAll" hidden>Show all</button>
-    <span class="static"><i class="sw" style="background:var(--block);border:1px solid var(--blockfg)"></i>AD Connect blackout</span>
+    <span class="sep"></span>
     <span class="lbl">Channel:</span>
     <button class="fbtn" type="button" data-ch="email" aria-pressed="false">Email</button>
     <button class="fbtn" type="button" data-ch="webinar" aria-pressed="false"><i class="sw" style="border:1px dashed var(--gold);border-left:4px solid var(--gold)"></i>Webinar / event</button>
@@ -294,11 +345,15 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="fbtn" type="button" data-ch="web" aria-pressed="false">Website / landing page</button>
     <button class="fbtn" type="button" data-ch="dsc" aria-pressed="false">DSC post</button>
     <button class="fbtn" type="button" data-ch="other" aria-pressed="false">Other</button>
+    <span class="static"><i class="sw" style="background:var(--block);border:1px solid var(--blockfg)"></i>AD Connect blackout</span>
+    <span class="static"><i class="sw" style="background:var(--weekend);border:1px solid var(--stone)"></i>Holiday</span>
   </div>
   <details class="help"><summary>How to use</summary>
-  <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap a color to filter.</p>
-  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter.</p>
+  <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap Filters to narrow by audience or channel.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link.</p>
   </details>
+
+  <section class="overview" id="overview" aria-label="Coming up"></section>
 
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
   <div class="agenda" id="agenda"></div>
@@ -332,8 +387,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
         <option value="public">Public / LinkedIn followers</option>
         <option value="event">No specific audience (event day)</option>
         <option value="blackout">AD Connect blackout</option>
+        <option value="holiday">Holiday / office closed</option>
       </select>
     </label>
+    <label id="f-owner-wrap" hidden>Owner (optional)<input id="f-owner" maxlength="40" list="owners" placeholder="Who is building this?"></label>
+    <datalist id="owners"></datalist>
     <div class="two">
       <label>Date<input id="f-date" type="date" required></label>
       <label id="f-status-wrap">Status
@@ -371,6 +429,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <div class="row">
       <button class="btn danger" id="f-del" type="button">Delete</button>
       <button class="btn" id="f-dup" type="button">Duplicate</button>
+      <button class="btn" id="f-link" type="button">Copy link</button>
       <span class="spacer"></span>
       <button class="btn" id="f-cancel" type="button">Close</button>
       <button class="btn primary" id="f-save" type="submit">Save</button>
@@ -400,6 +459,19 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </form>
 </div>
 
+<div class="shade" id="codeshade" hidden>
+  <form class="panel" id="codeform" autocomplete="off">
+    <h2>Team code</h2>
+    <p class="lead">Changes to the calendar need the eCommerce team code. You only enter it once on this device.</p>
+    <label>Team code<input id="k-code" required maxlength="60" autocapitalize="off" spellcheck="false"></label>
+    <p class="err" id="k-err" hidden>That code didn’t match. Check with the team and try again.</p>
+    <div class="row">
+      <button class="btn" id="k-cancel" type="button">Cancel</button>
+      <button class="btn primary" type="submit">Continue</button>
+    </div>
+  </form>
+</div>
+
 <aside class="drawer" id="drawer" hidden aria-label="Recent changes">
   <div class="dh"><h2>Recent changes</h2><button class="btn" id="drawerClose" type="button">Close</button></div>
   <ol id="changes"></ol>
@@ -421,13 +493,22 @@ var AUD={
   suppliers:{label:"Suppliers",cls:"sup"},
   event:{label:"",cls:"event"},
   blackout:{label:"No sends",cls:"blkev"},
+  holiday:{label:"Holiday",cls:"holev"},
   public:{label:"Public / LinkedIn followers",cls:"pub"}
 };
 var STATUS={planned:"Planned",drafting:"Drafting",review:"In review",approved:"Approved",sent:"Sent"};
 var DIVS=[["iesd","IESD US"],["isc","ISC US"],["bpt","BPT US"],["phcp","PHCP US"],["canada","Canada"]];
 var KK_AUDS=["adsup","mprosp","mpart","members","suppliers"];  /* AD members and suppliers. Not Non-AD prospects, not AD Associates */
 var KK={needed:"Needs IESD approval",requested:"Sent to IESD",approved:"IESD approved",redo:"Date moved: re-check with IESD"};
-var kkOnly=false;
+var kkOnly=false, mineOnly=false, query="", hasV4=false, locked=false;
+var teamCode=""; try{teamCode=localStorage.getItem("send-cal-code")||"";}catch(e){}
+function isMarker(e){return !!e&&(e.aud==="blackout"||e.aud==="holiday");}
+function norm(t){return String(t||"").trim().toLowerCase();}
+function isMine(e){return !!myName&&norm(e.owner)===norm(myName);}
+function matches(e){if(!query)return true;var a=AUD[e.aud]||{};return [e.title,e.note,e.owner,a.label,CH[chOf(e)]].some(function(x){return norm(x).indexOf(query)>-1;});}
+function byDate(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.sort||0)-(b.sort||0)||String(a.title).localeCompare(b.title);}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function topicLine(e){var n=String(e.note||"").replace(/\s*\n+\s*/g," \u00b7 ").trim();if(!n||norm(e.title).indexOf(norm(n))>-1)return "";return n;}
 var CH={email:"Email",webinar:"Webinar / event",linkedin:"LinkedIn",web:"Website",dsc:"DSC post",other:"Other"};
 var chfilter=[]; try{chfilter=JSON.parse(localStorage.getItem("live-cal-ch")||"[]")||[];}catch(e){chfilter=[];}
 /* Older event-day items were saved as audience "event"; they count as the Webinar channel */
@@ -452,17 +533,19 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function parse(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function nice(k){if(!k)return "";var d=parse(k);return DOW[d.getDay()]+" "+SHORT[d.getMonth()]+" "+d.getDate();}
-function isSend(e){return e&&e.aud!=="event"&&e.aud!=="blackout"&&!isWebinar(e);}
+function isSend(e){return e&&e.aud!=="event"&&!isMarker(e)&&!isWebinar(e);}
 function list(){return Object.keys(items).map(function(id){return Object.assign({id:id},items[id]);});}
-function visible(e){if(kkOnly)return needsKelly(e);if(e.aud==="blackout")return true;if(chfilter.length&&chfilter.indexOf(chOf(e))<0)return false;if(!filter.length||e.aud==="event")return true;return filter.indexOf(e.aud)>-1;}
+function visible(e){if(isMarker(e))return true;if(query&&!matches(e))return false;if(mineOnly&&!isMine(e))return false;if(kkOnly)return needsKelly(e);if(chfilter.length&&chfilter.indexOf(chOf(e))<0)return false;if(!filter.length||e.aud==="event")return true;return filter.indexOf(e.aud)>-1;}
 function onDay(k){return list().filter(function(e){return e.date===k&&visible(e);}).sort(function(a,b){return (a.sort||0)-(b.sort||0)||String(a.title).localeCompare(b.title);});}
 function isBlackout(k){return list().some(function(e){return e.date===k&&e.aud==="blackout";});}
+function isHoliday(k){return list().some(function(e){return e.date===k&&e.aud==="holiday";});}
 function warnings(e){
   if(!e.date||!isSend(e)) return [];
   var w=[], d=parse(e.date);
   if(isEmail(e) && d.getDay()===5 && !/follow-?up/i.test(e.title||"")) w.push("Friday send");
   if(isEmail(e) && (d.getDay()===0||d.getDay()===6)) w.push("Weekend");
   if(isEmail(e) && isBlackout(e.date) && e.aud!=="nonad") w.push("AD Connect blackout");
+  if(isHoliday(e.date)) w.push("Holiday");
   return w;
 }
 function toast(t,withUndo){var el=$("toast");el.innerHTML="";var sp=document.createElement("span");sp.textContent=t;el.appendChild(sp);
@@ -477,19 +560,21 @@ function stOf(e){return (e.date&&e.date<key(new Date())&&isSend(e))?"sent":(e.st
 function evHtml(e){
   var a=AUD[e.aud]||AUD.members, w=warnings(e), send=isSend(e), st=stOf(e);
   var drag=e.aud!=="blackout";
-  var cn=cCount(e.id);
+  var cn=cCount(e.id), tp=topicLine(e);
   return '<button type="button" class="ev '+a.cls+(isWebinar(e)&&e.aud!=="event"?" webinar":"")+(send&&st==="sent"?" sent":"")+'" data-id="'+esc(e.id)+'"'+(drag?' draggable="true"':'')+'>'+
-    (e.note?'<span class="nt" aria-hidden="true"></span>':'')+(e.aud!=="blackout"&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
-    (a.label&&e.aud!=="blackout"?'<small>'+esc(a.label)+(divLabel(e)?' \u00b7 '+esc(divLabel(e)):'')+'</small>':'')+
+    (!isMarker(e)&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
+    (tp?'<span class="tp">'+esc(tp)+'</span>':'')+
+    (a.label&&!isMarker(e)?'<small>'+esc(a.label)+(divLabel(e)?' \u00b7 '+esc(divLabel(e)):'')+'</small>':'')+
     (send?'<span class="st">'+esc(STATUS[st]||st)+'</span>':'')+
     (kellyState(e)&&!(kellyState(e)!=="approved"&&(st==="sent"||e.date<key(new Date())))?'<span class="kk kk-'+kellyState(e)+'">'+esc(kellyState(e)==="approved"?"\u2713 IESD approved":kellyState(e)==="requested"?"IESD: sent":kellyState(e)==="redo"?"IESD: re-check date":"Needs IESD approval")+'</span>':'')+
-    (cn?'<span class="cc" title="'+cn+' comment'+(cn>1?'s':'')+'">'+cn+'</span>':'')+
+    (e.owner?'<span class="ow" title="Owner">'+esc(e.owner)+'</span>':'')+
+    (cn?'<span class="cc'+(isUnread(e.id)?' new':'')+'" title="'+cn+' comment'+(cn>1?'s':'')+(isUnread(e.id)?', new':'')+'">'+cn+(isUnread(e.id)?' new':'')+'</span>':'')+
     (w.length?'<span class="w">! '+esc(w.join(", "))+'</span>':'')+'</button>';
 }
 /* Weekly LinkedIn cadence: an open slot shows on every upcoming Friday that has no LinkedIn post yet */
 function linkedinSlot(k){
   var d=parse(k); if(d.getDay()!==5||k<key(new Date()))return "";
-  if(kkOnly)return "";
+  if(kkOnly||mineOnly||query||isHoliday(k))return "";
   if(chfilter.length&&chfilter.indexOf("linkedin")<0)return "";
   if(filter.length&&filter.indexOf("public")<0)return "";
   if(list().some(function(e){return e.date===k&&chOf(e)==="linkedin";}))return "";
@@ -500,24 +585,61 @@ function render(){
   $("month").textContent=NAMES[m]+" "+y;
   var first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), last=new Date(y,m+1,0);
   var weeks=Math.ceil((first.getDay()+last.getDate())/7), today=key(new Date());
-  var h=DOW.map(function(d){return '<div class="dow">'+d+'</div>';}).join("");
+  var h=DOW.map(function(d){return '<div class="dow">'+d+'</div>';}).join(""), wkBusy=false;
   for(var i=0;i<weeks*7;i++){
     var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=key(d);
     var cls=["cell"]; if(d.getMonth()!==m)cls.push("out"); if(d.getDay()===0||d.getDay()===6)cls.push("wk");
-    var blk=isBlackout(k); if(blk)cls.push("blk"); if(k===today)cls.push("today");
-    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
+    var blk=isBlackout(k), hol=isHoliday(k); if(blk)cls.push("blk"); else if(hol)cls.push("hol"); if(k===today)cls.push("today");
+    if((d.getDay()===0||d.getDay()===6)&&onDay(k).length)wkBusy=true;
+    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':hol?'<span class="tag hol">Holiday</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
   }
-  $("grid").innerHTML=h;
+  $("grid").innerHTML=h; $("grid").classList.toggle("slimwk",!wkBusy);
   var a="";
   for(var dd=1;dd<=last.getDate();dd++){
     var dt=new Date(y,m,dd), kk=key(dt), l=onDay(kk), wd=dt.getDay();
-    var ac="aday"+(isBlackout(kk)?" blk":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length?"":" empty");
+    var ac="aday"+(isBlackout(kk)?" blk":isHoliday(kk)?" hol":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length?"":" empty");
     a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d" role="button" tabindex="0" aria-label="Add something on '+nice(kk)+'">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small>'+(l.length||linkedinSlot(kk)?'<span class="plus">+ Add</span>':'')+'</div><div class="list">'+
       (l.length||linkedinSlot(kk)?l.map(evHtml).join("")+linkedinSlot(kk):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
   $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
-  renderFilter();
+  renderFilter(); renderOverview(); renderSearch();
 }
+/* ---- coming up: IESD approvals due soon, this week, next week ---- */
+function wkRow(e,wide){
+  var a=AUD[e.aud]||AUD.members, d=parse(e.date), bits=[];
+  if(a.label&&!isMarker(e))bits.push(a.label); if(!isEmail(e)&&!isMarker(e))bits.push(CH[chOf(e)]); if(e.owner)bits.push(e.owner);
+  var when=wide?nice(e.date)+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():""):DOW[d.getDay()]+" "+d.getDate();
+  return '<button type="button" class="wki'+(wide?' wide':'')+(isSend(e)&&stOf(e)==="sent"?' done':'')+(isMarker(e)?' mark':'')+'" data-open="'+esc(e.id)+'"><span class="wd">'+esc(when)+'</span><i class="sw '+a.cls+'"></i><span class="wt">'+esc(e.title)+(isMarker(e)&&a.label?'<small>'+esc(a.label)+'</small>':bits.length?'<small>'+esc(bits.join(" \u00b7 "))+'</small>':'')+'</span></button>';
+}
+function renderOverview(){
+  var t=new Date(), td=key(t), lim=key(addDays(t,21)), h="";
+  var due=list().filter(function(e){var s=kellyState(e);return e.date>=td&&e.date<=lim&&stOf(e)!=="sent"&&(s==="needed"||s==="redo"||s==="requested");}).sort(byDate);
+  if(due.length)h+='<div class="due"><b>IESD approval due in the next 3 weeks</b><span class="duel">'+due.map(function(e){var s=kellyState(e);
+    return '<button type="button" class="duei" data-open="'+esc(e.id)+'">'+esc(e.title)+'<small>'+esc(nice(e.date))+' \u00b7 '+(s==="requested"?"waiting on IESD":s==="redo"?"date moved, re-check":"not sent to IESD")+'</small></button>';}).join("")+'</span></div>';
+  var mon=addDays(t,-((t.getDay()+6)%7));
+  h+='<div class="weeks">'+[0,7].map(function(off,i){
+    var a=addDays(mon,off), b=addDays(mon,off+6), ka=key(a), kb=key(b);
+    var l=list().filter(function(e){return e.date>=ka&&e.date<=kb&&visible(e);}).sort(byDate);
+    return '<div class="wkbox"><h3>'+(i?"Next week":"This week")+'<small>'+SHORT[a.getMonth()]+' '+a.getDate()+' to '+SHORT[b.getMonth()]+' '+b.getDate()+'</small></h3>'+(l.length?l.map(function(e){return wkRow(e,false);}).join(""):'<p class="wkempty">Nothing scheduled.</p>')+'</div>';
+  }).join("")+'</div>';
+  $("overview").innerHTML=h;
+}
+function renderSearch(){
+  var box=$("sresults"); if(!query){box.hidden=true;box.innerHTML="";return;}
+  var td=key(new Date()), l=list().filter(function(e){return !isMarker(e)&&matches(e);}).sort(byDate);
+  var up=l.filter(function(e){return e.date>=td;}), past=l.filter(function(e){return e.date<td;}).reverse();
+  var all=up.concat(past).slice(0,40);
+  box.innerHTML='<h3>'+l.length+' match'+(l.length===1?'':'es')+'<small>across all months, upcoming first</small></h3>'+(all.length?all.map(function(e){return wkRow(e,true);}).join(""):'<p class="wkempty">Nothing matches that search.</p>');
+  box.hidden=false;
+}
+function jumpTo(id){var e=items[id];if(!e)return false;var d=parse(e.date);ym={y:d.getFullYear(),m:d.getMonth()};render();openEditor(id);return true;}
+/* ---- shareable links: #2026-12 for a month, #item=ID for one item ---- */
+function setHash(){var n=new Date(), h=editingId?"item="+editingId:(ym.y===n.getFullYear()&&ym.m===n.getMonth())?"":ym.y+"-"+String(ym.m+1).padStart(2,"0");
+  try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search);}catch(e){}}
+function readHash(open){var h="",m;try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+  if((m=/^item=(.+)$/.exec(h))){if(open&&items[m[1]]&&editingId!==m[1])jumpTo(m[1]);return;}
+  if((m=/^(\d{4})-(\d{2})$/.exec(h))&&+m[2]>=1&&+m[2]<=12){ym={y:+m[1],m:+m[2]-1};if(open)render();}}
+window.addEventListener("hashchange",function(){readHash(true);});
 function renderFilter(){
   document.querySelectorAll(".fbtn[data-aud]").forEach(function(b){
     var auds=b.getAttribute("data-aud").split(","), on=auds.some(function(x){return filter.indexOf(x)>-1;});
@@ -526,6 +648,9 @@ function renderFilter(){
   document.querySelectorAll(".fbtn[data-ch]").forEach(function(b){b.setAttribute("aria-pressed",chfilter.indexOf(b.getAttribute("data-ch"))>-1?"true":"false");});
   document.querySelectorAll(".fbtn[data-ch]").forEach(function(b){var c=b.getAttribute("data-ch");b.hidden=!(c==="email"||c==="webinar"||c==="linkedin"||chfilter.indexOf(c)>-1||list().some(function(e){return chOf(e)===c;}));});
   $("legend").classList.toggle("filtered",filter.length>0||chfilter.length>0);
+  var fc=document.querySelectorAll('.legend .fbtn[aria-pressed="true"]').length; $("fCount").textContent=fc?String(fc):""; $("fCount").hidden=!fc;
+  $("mineBtn").hidden=!hasV4; $("mineBtn").setAttribute("aria-pressed",mineOnly?"true":"false");
+  var un=unreadIds(); $("unreadBtn").hidden=!un.length; $("unreadBtn").textContent=un.length+" new comment"+(un.length===1?"":"s");
   $("showAll").hidden=!filter.length&&!chfilter.length;
   var td=key(new Date()), open=list().filter(function(e){var s=kellyState(e);return e.date>=td&&stOf(e)!=="sent"&&(s==="needed"||s==="redo"||s==="requested");}).length;
   $("kkBtn").setAttribute("aria-pressed",kkOnly?"true":"false");
@@ -534,7 +659,11 @@ function renderFilter(){
   $("app").classList.toggle("kkmode",kkOnly);
 }
 $("kkBtn").onclick=function(){kkOnly=!kkOnly;try{localStorage.setItem("live-cal-kk",kkOnly?"1":"0");}catch(e){}render();};
-function go(dm){ym.m+=dm; if(ym.m<0){ym.m=11;ym.y--;} if(ym.m>11){ym.m=0;ym.y++;} try{localStorage.setItem("live-cal-ym",JSON.stringify(ym));}catch(e){} render();}
+$("mineBtn").onclick=function(){if(!myName){askName(function(){$("mineBtn").onclick();});return;}mineOnly=!mineOnly;render();};
+$("unreadBtn").onclick=function(){var u=unreadIds();if(u.length)jumpTo(u[0]);};
+$("fToggle").onclick=function(){var o=$("legend").classList.toggle("open");$("fToggle").setAttribute("aria-expanded",o?"true":"false");};
+$("search").addEventListener("input",function(){query=norm($("search").value);render();});
+function go(dm){ym.m+=dm; if(ym.m<0){ym.m=11;ym.y--;} if(ym.m>11){ym.m=0;ym.y++;} render(); setHash();}
 $("prev").onclick=function(){go(-1);};
 $("next").onclick=function(){go(1);};
 $("today").onclick=function(){var n=new Date();ym={y:n.getFullYear(),m:n.getMonth()};go(0);};
@@ -560,7 +689,7 @@ document.addEventListener("mouseover",function(ev){
   var a=AUD[e.aud]||AUD.members, w=warnings(e);
   tip.innerHTML="";
   var t=document.createElement("b");t.textContent=e.title;tip.appendChild(t);
-  var l=document.createElement("div");l.className="tl";l.textContent=nice(e.date)+(a.label&&e.aud!=="blackout"?" · "+a.label:"")+(isSend(e)?" · "+(STATUS[stOf(e)]):"");tip.appendChild(l);
+  var l=document.createElement("div");l.className="tl";l.textContent=nice(e.date)+(a.label&&e.aud!=="blackout"?" · "+a.label:"")+(isSend(e)?" · "+(STATUS[stOf(e)]):"")+(e.owner?" · Owner: "+e.owner:"");tip.appendChild(l);
   var ks=kellyState(e);if(ks){var kd=document.createElement("div");kd.className="tw";kd.textContent=KK[ks]+(ks==="redo"?" (she approved "+nice(e.kk_date)+")":"");tip.appendChild(kd);}
   if(divLabel(e)){var dv=document.createElement("div");dv.className="tl";dv.textContent="Divisions: "+divLabel(e);tip.appendChild(dv);}
   if(e.note){var n=document.createElement("div");n.className="tn";n.textContent=e.note;tip.appendChild(n);}
@@ -578,7 +707,8 @@ document.addEventListener("mouseout",function(ev){var b=ev.target.closest&&ev.ta
 window.addEventListener("scroll",function(){tip.hidden=true;},true);
 
 /* ---- click / drag ---- */
-document.addEventListener("click",function(ev){var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
+document.addEventListener("click",function(ev){var op=ev.target.closest("[data-open]");if(op){jumpTo(op.getAttribute("data-open"));return;}
+  var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
   var sl=ev.target.closest(".slot");if(sl){openEditor(null);$("ftitle").textContent="Plan LinkedIn post";$("f-ch").value="linkedin";$("f-aud").value="public";$("f-title").value="LinkedIn post";$("f-date").value=sl.getAttribute("data-date");updAud();updWarn();$("f-title").select();return;}
   var ad=ev.target.closest(".addday,.dnum");if(ad){addOn(ad.getAttribute("data-date"));return;}
   var ag=ev.target.closest(".aday .d");if(ag){addOn(ag.parentNode.getAttribute("data-date"));return;}
@@ -608,23 +738,31 @@ function describe(b,a){
   if(b.aud!==a.aud)parts.push("changed the audience of "+q(a.title));
   if(chOf(b)!==chOf(a))parts.push("changed "+q(a.title)+" to "+CH[chOf(a)]);
   if((b.note||"")!==(a.note||""))parts.push("updated the topic on "+q(a.title));
+  if((b.owner||"")!==(a.owner||""))parts.push(a.owner?"set the owner of "+q(a.title)+" to "+a.owner:"cleared the owner of "+q(a.title));
   if((b.divisions||"all")!==(a.divisions||"all"))parts.push("set the divisions for "+q(a.title)+" to "+(divLabel(a)||"all divisions"));
   if((b.kk_status||"")!==(a.kk_status||"")&&needsKelly(a))parts.push(a.kk_status==="approved"?"marked "+q(a.title)+" approved by IESD for "+nice(a.kk_date):a.kk_status==="requested"?"marked "+q(a.title)+" as sent to IESD":"cleared IESD approval on "+q(a.title));
   return parts.join("; ");
 }
 function save(id,e,detail){
+  if(hasV4)return sb.rpc("save_send_v4",{p_id:id,p_date:e.date,p_aud:e.aud,p_title:e.title,p_note:e.note||"",p_sort:e.sort||0,p_status:e.status||"planned",p_channel:e.channel||"email",p_divisions:e.divisions||"all",p_kk_status:e.kk_status||"",p_kk_date:e.kk_date||"",p_owner:e.owner||"",p_who:myName||"Someone",p_detail:detail||"",p_code:teamCode})
+    .then(function(r){if(r.error)throw r.error;});
   return sb.rpc("save_send_v3",{p_channel:e.channel||"email",p_id:id,p_date:e.date,p_aud:e.aud,p_title:e.title,p_note:e.note||"",p_sort:e.sort||0,p_status:e.status||"planned",p_divisions:e.divisions||"all",p_kk_status:e.kk_status||"",p_kk_date:e.kk_date||null,p_who:myName||"Someone",p_detail:detail||""})
     .then(function(r){if(r.error)throw r.error;});
 }
-function remove(id,detail){return sb.rpc("delete_send",{p_id:id,p_who:myName||"Someone",p_detail:detail||""}).then(function(r){if(r.error)throw r.error;});}
+function remove(id,detail){if(hasV4)return sb.rpc("delete_send_v2",{p_id:id,p_who:myName||"Someone",p_detail:detail||"",p_code:teamCode}).then(function(r){if(r.error)throw r.error;});
+  return sb.rpc("delete_send",{p_id:id,p_who:myName||"Someone",p_detail:detail||""}).then(function(r){if(r.error)throw r.error;});}
 function cp(o){return o?Object.assign({},o):null;}
 function applyState(id,state,detail){
   if(state)items[id]=Object.assign(cp(state),{updated_by:myName||"Someone"}); else delete items[id];
   render();
-  (state?save(id,state,detail):remove(id,detail)).catch(function(){toast(state&&state.channel==="webinar"&&state.aud!=="event"?"Webinar didn’t save. The database needs its one-time update (see SETUP.md).":"That change didn’t save. Reloading the calendar.");load();});
+  (state?save(id,state,detail):remove(id,detail)).catch(function(err){
+    if(badCode(err)){forgetCode();toast("That change didn’t save: the team code didn’t match. Try it again.");}
+    else toast("That change didn’t save. Reloading the calendar.");
+    load();});
 }
 function change(id,after,msg){
   if(!myName){askName(function(){change(id,after,msg);});return;}
+  if(locked&&!teamCode){askCode(function(){change(id,after,msg);});return;}
   var before=cp(items[id]), detail=describe(before,after);
   if(before&&!detail)return;
   applyState(id,after,detail);
@@ -643,10 +781,10 @@ function redo(){
   applyState(a.id,a.after,"redid a change: "+describe(a.before,a.after)); undoStack.push(a); toast("Redone");
 }
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape"){if(!$("shade").hidden)closeEditor();else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
+  if(ev.key==="Escape"){if(!$("codeshade").hidden)$("codeshade").hidden=true;else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("shade").hidden)closeEditor();else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
   if(!(ev.ctrlKey||ev.metaKey))return;
   var t=ev.target, tag=(t&&t.tagName||"").toLowerCase();
-  if(tag==="input"||tag==="select"||tag==="textarea"||!$("shade").hidden||!$("nameshade").hidden)return;
+  if(tag==="input"||tag==="select"||tag==="textarea"||!$("shade").hidden||!$("nameshade").hidden||!$("codeshade").hidden)return;
   var k=(ev.key||"").toLowerCase();
   if(k==="z"&&!ev.shiftKey){ev.preventDefault();undo();}
   else if((k==="z"&&ev.shiftKey)||k==="y"){ev.preventDefault();redo();}
@@ -663,23 +801,48 @@ $("nameform").addEventListener("submit",function(ev){
   $("nameshade").hidden=true; showWho(); var cb=afterName; afterName=null; if(cb)cb();
 });
 
+/* ---- team code (only asked for once the database has one set) ---- */
+var afterCode=null;
+function badCode(err){return !!err&&/bad_code/.test(String(err.message||"")+String(err.details||""));}
+function forgetCode(){teamCode="";try{localStorage.removeItem("send-cal-code");}catch(e){}}
+function askCode(cb){afterCode=cb;$("k-code").value="";$("k-err").hidden=true;$("codeshade").hidden=false;$("k-code").focus();}
+$("k-cancel").onclick=function(){$("codeshade").hidden=true;afterCode=null;};
+$("codeform").addEventListener("submit",function(ev){
+  ev.preventDefault(); var v=$("k-code").value.trim(); if(!v)return;
+  sb.rpc("check_code",{p_code:v}).then(function(r){
+    if(r.error||r.data!==true){$("k-err").hidden=false;$("k-code").select();return;}
+    teamCode=v; try{localStorage.setItem("send-cal-code",v);}catch(e){}
+    $("codeshade").hidden=true; var cb=afterCode; afterCode=null; if(cb)cb();
+  });
+});
+
 /* ---- editor ---- */
 function openEditor(id,prefill){
   editingId=id||null;
   var e=id?items[id]:(prefill||{title:"",aud:"mpart",date:key(new Date()),note:"",status:"planned"});
   $("ftitle").textContent=id?"Edit":(prefill?"Duplicate":"Add to calendar"); $("f-ch").value=e.channel||"email";
   $("f-ch").value=chOf(e);
-  $("f-title").value=e.title||""; $("f-aud").value=e.aud||"mpart"; $("f-date").value=e.date||""; $("f-note").value=e.note||""; $("f-status").value=id?stOf(e):(e.status||"planned"); setDivs(e.divisions||"all"); $("f-kk").value=(e.kk_status==="approved"&&e.kk_date&&e.kk_date!==e.date)?"":(e.kk_status||"");
+  $("f-title").value=e.title||""; $("f-aud").value=e.aud||"mpart"; $("f-date").value=e.date||""; $("f-note").value=e.note||""; $("f-owner").value=e.owner||"";
+  $("f-owner-wrap").hidden=!hasV4; $("f-note").maxLength=hasV4?1000:300; $("f-link").hidden=!id;
+  var names={}; list().forEach(function(x){if(x.owner)names[x.owner]=1;}); changes.forEach(function(c){if(c.who&&!/claude|someone/i.test(c.who))names[c.who]=1;}); if(myName)names[myName]=1;
+  $("owners").innerHTML=Object.keys(names).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join(""); $("f-status").value=id?stOf(e):(e.status||"planned"); setDivs(e.divisions||"all"); $("f-kk").value=(e.kk_status==="approved"&&e.kk_date&&e.kk_date!==e.date)?"":(e.kk_status||"");
   $("f-del").hidden=!id; $("f-dup").hidden=!id; armDelete(false); updAud(); updWarn();
   var meta="";
   if(id&&e.updated_at)meta="Last changed "+new Date(e.updated_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+(e.updated_by?" by "+e.updated_by:"");
   if(prefill)meta="Pick the new date, then Save. The original stays where it is.";
   $("f-meta").textContent=meta;
   $("form").classList.toggle("withchat",!!id); $("c-text").value=""; renderChat();
+  if(id)markSeen(id); setHash();
   $("shade").hidden=false; (prefill?$("f-date"):$("f-title")).focus();
 }
-function closeEditor(){$("shade").hidden=true;editingId=null;}
-function updAud(){var a=$("f-aud").value, aud=!(a==="event"||a==="blackout"), send=aud&&$("f-ch").value!=="webinar";$("f-status-wrap").style.visibility=send?"visible":"hidden";$("f-div-wrap").hidden=!aud;
+function closeEditor(){$("shade").hidden=true;editingId=null;setHash();}
+$("f-link").onclick=function(){
+  var u=location.origin+location.pathname+"#item="+editingId;
+  var done=function(){toast("Link copied. Paste it to a teammate.");};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){toast(u);});
+  else{var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){toast(u);}t.remove();}
+};
+function updAud(){var a=$("f-aud").value, aud=!(a==="event"||a==="blackout"||a==="holiday"), send=aud&&$("f-ch").value!=="webinar";$("f-status-wrap").style.visibility=send?"visible":"hidden";$("f-div-wrap").hidden=!aud;
   var need=needsKelly({aud:a,divisions:getDivs(),channel:$("f-ch").value});$("f-kk-wrap").hidden=!need;
   $("f-kk-why").textContent=need?"Goes to IESD US members or suppliers, so IESD approves the date.":"";}
 function getDivs(){var all=$("div-all").checked;if(all)return "all";var l=[];DIVS.forEach(function(d){if($("div-"+d[0]).checked)l.push(d[0]);});return l.length?l.join(","):"all";}
@@ -707,6 +870,8 @@ $("f-del").onclick=function(){
 $("form").addEventListener("submit",function(ev){
   ev.preventDefault();
   var body={title:$("f-title").value.trim(),channel:$("f-ch").value,aud:$("f-aud").value,date:$("f-date").value,note:$("f-note").value.trim(),status:$("f-status").value,divisions:getDivs()};
+  if(hasV4)body.owner=$("f-owner").value.trim();
+  if(isMarker(body))body.channel="email";
   var kk=needsKelly(body)?$("f-kk").value:"";body.kk_status=kk;body.kk_date=kk==="approved"?body.date:"";
   if(!body.title||!body.date)return;
   var id=editingId||newId(), prev=items[id], isNew=!editingId;
@@ -736,8 +901,17 @@ $("drawerClose").onclick=function(){$("drawer").hidden=true;};
 /* ---- comments (chat thread on each item) ---- */
 var comments={}, commentsOn=null;
 function cCount(id){return (comments[id]||[]).length;}
+/* Unread = a teammate commented after you last opened the item (remembered on this device) */
+var seen={}, seen0=""; try{seen=JSON.parse(localStorage.getItem("send-cal-seen")||"{}")||{};seen0=localStorage.getItem("send-cal-seen0")||"";}catch(e){seen={};}
+if(!seen0){seen0=new Date().toISOString();try{localStorage.setItem("send-cal-seen0",seen0);}catch(e){}}
+function isUnread(id){var l=comments[id]||[], since=new Date(seen[id]||seen0).getTime();return l.some(function(c){return norm(c.who)!==norm(myName)&&new Date(c.at).getTime()>since;});}
+function unreadIds(){return Object.keys(comments).filter(function(id){return items[id]&&isUnread(id);}).sort(function(a,b){return items[a].date<items[b].date?-1:1;});}
+function seenNow(id){var t=Date.now();(comments[id]||[]).forEach(function(c){t=Math.max(t,new Date(c.at).getTime());});seen[id]=new Date(t).toISOString();try{localStorage.setItem("send-cal-seen",JSON.stringify(seen));}catch(e){}}
+function markSeen(id){if(!isUnread(id))return;seenNow(id);render();}
 function addComment(c){var l=comments[c.send_id]=comments[c.send_id]||[];if(l.some(function(x){return x.id===c.id;}))return;
-  l.push(c);l.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});render();if(editingId===c.send_id)renderChat(true);}
+  l.push(c);l.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});
+  if(editingId===c.send_id)seenNow(c.send_id);
+  render();if(editingId===c.send_id)renderChat(true);}
 function cTime(iso){var d=new Date(iso);return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
 function cDay(iso){var d=new Date(iso),t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
   if(d.toDateString()===t.toDateString())return "Today";if(d.toDateString()===y.toDateString())return "Yesterday";
@@ -763,10 +937,11 @@ function renderChat(scroll){
 function postComment(){
   var t=$("c-text").value.trim(), id=editingId; if(!t||!id||!sb||commentsOn===false)return;
   if(!myName){askName(postComment);return;}
+  if(locked&&!teamCode){askCode(postComment);return;}
   $("c-send").disabled=true;
-  sb.from("comments").insert({send_id:id,who:myName,body:t}).select().single().then(function(r){
+  sb.rpc("add_comment",{p_send_id:id,p_who:myName,p_body:t,p_code:teamCode}).then(function(r){
     $("c-send").disabled=false;
-    if(r.error){toast("That comment didn’t post. Try again.");return;}
+    if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Send it again.");}else toast("That comment didn’t post. Try again.");return;}
     if($("c-text").value.trim()===t)$("c-text").value="";
     addComment(r.data); $("c-text").focus();
   });
@@ -787,18 +962,20 @@ async function loadComments(){
 })();
 
 /* ---- load + live updates ---- */
-function rowToItem(r){return {date:r.date,aud:r.aud,title:r.title,note:r.note||"",sort:r.sort||0,status:r.status||"planned",channel:r.channel||"email",divisions:r.divisions||"all",kk_status:r.kk_status||"",kk_date:r.kk_date||"",updated_at:r.updated_at,updated_by:r.updated_by||""};}
+function rowToItem(r){return {owner:r.owner||"",date:r.date,aud:r.aud,title:r.title,note:r.note||"",sort:r.sort||0,status:r.status||"planned",channel:r.channel||"email",divisions:r.divisions||"all",kk_status:r.kk_status||"",kk_date:r.kk_date||"",updated_at:r.updated_at,updated_by:r.updated_by||""};}
 async function load(){
   var r=await sb.from("sends").select("*");
   if(r.error){setStatus("Couldn’t load the calendar. Reload the page.",false);return;}
+  hasV4=r.data.length>0&&("owner" in r.data[0]);
   var next={}; r.data.forEach(function(row){next[row.id]=rowToItem(row);}); items=next; render();
   setStatus("Up to date",true);
 }
-showWho(); render();
+readHash(false); showWho(); render();
 (async function(){
   if(!window.supabase){setStatus("Couldn’t connect. Check your internet and reload.",false);return;}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  await load(); loadChanges(); loadComments();
+  await load(); loadChanges(); loadComments(); readHash(true);
+  sb.rpc("calendar_locked").then(function(r){locked=!r.error&&r.data===true;});
   var td=document.querySelector(window.matchMedia("(max-width:700px)").matches?'.aday.today':'.cell.today');if(td){var bx=td.getBoundingClientRect();if(bx.top<0||bx.bottom>window.innerHeight)td.scrollIntoView({block:"center"});}
   sb.channel("sends-live")
     .on("postgres_changes",{event:"*",schema:"public",table:"sends"},function(p){
