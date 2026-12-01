@@ -100,7 +100,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .cell.blk{background:var(--block)}
 .cell.over{background:var(--drop);box-shadow:inset 0 0 0 2px var(--gold)}
 .num{font-size:.95rem;font-weight:bold;font-variant-numeric:tabular-nums;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
-.cell.today .num b{background:var(--gold);color:#1f2a1d;border-radius:999px;padding:1px 7px}
+.cell.today .num .dnum b{background:var(--gold);color:#1f2a1d;border-radius:999px;padding:1px 7px}
 .tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--blockfg);font-weight:bold}
 .ev{font-size:.9rem;line-height:1.3;padding:5px 8px;border-radius:4px;border:0;border-left:4px solid;overflow-wrap:anywhere;cursor:pointer;text-align:left;width:100%;font-family:inherit;position:relative}
 .ev[draggable="true"]{cursor:grab}
@@ -181,6 +181,40 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .panel .meta{font-size:.84rem;color:var(--muted);margin:0}
 .panel .warnline{font-size:.88rem;color:var(--warn);background:var(--warnbg);padding:6px 8px;border-radius:6px;margin:0}
 .panel p.lead{margin:0;color:var(--muted);font-size:.95rem}
+.pmain{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1}
+.chat{display:none}
+.panel.withchat{width:min(900px,100%);flex-direction:row;gap:0;padding:0;height:min(680px,90vh);overflow:hidden}
+.panel.withchat .pmain{padding:18px 18px 0;overflow:auto}
+.panel.withchat .pmain .row{position:sticky;bottom:0;background:var(--panel);padding:10px 0 16px;border-top:1px solid var(--line);margin-top:auto}
+.panel.withchat .chat{display:flex;flex-direction:column;width:360px;flex:none;border-left:1px solid var(--line);background:var(--soft);min-height:0}
+.chat h3{font-family:var(--display);font-size:1rem;color:var(--green);margin:0;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.chat .ccount{font-family:var(--body);font-weight:600;font-size:.85rem;color:var(--muted)}
+.chat .msgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.chat .cempty{margin:auto 0;text-align:center;color:var(--muted);font-size:.92rem;padding:20px 8px}
+.msg{max-width:88%;align-self:flex-start;display:flex;flex-direction:column;gap:2px}
+.msg .mh{font-size:.76rem;color:var(--muted);padding:0 4px}
+.msg .mh b{color:var(--fg);font-weight:600}
+.msg .mb{background:var(--bg);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:7px 11px;font-size:.95rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end}
+.msg.me .mh{text-align:right}
+.msg.me .mb{background:var(--green);border-color:var(--green);color:var(--bg);border-radius:12px 12px 4px 12px}
+.daysep{align-self:center;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.compose{display:flex;gap:8px;align-items:flex-end;padding:10px 14px 4px;border-top:1px solid var(--line)}
+.panel .compose textarea{flex:1;min-height:42px;max-height:140px;resize:none}
+.compose .btn{padding:8px 14px}
+.chint{font-size:.74rem;color:var(--muted);margin:0;padding:0 14px 10px}
+.ev .cc{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 4px;font-size:.72em;font-weight:700;opacity:.9}
+.ev .cc::before{content:"";width:11px;height:9px;border:1.5px solid currentColor;border-radius:3px 3px 3px 0}
+.ev.webinar{border:1px dashed currentColor;border-left:4px solid var(--gold)}
+.cell{cursor:pointer}
+.cell .ev,.cell .slot{cursor:pointer}
+.dnum{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dnum .plus{opacity:0;font-size:.78rem;font-weight:600;color:var(--green);transition:opacity .12s}
+.cell:hover .dnum .plus,.dnum:focus-visible .plus{opacity:1}
+.dnum:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.cell:hover:not(.over){box-shadow:inset 0 0 0 1px var(--stone)}
+.aday .d{cursor:pointer}
+.aday .d .plus{display:block;font-size:.72rem;font-weight:600;color:var(--green)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--panel);color:var(--fg);border-left:4px solid var(--green);z-index:32;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.15);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
 .drawer h2{font-family:var(--display);margin:0;font-size:1.1rem;color:var(--green)}
@@ -190,6 +224,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .drawer li time{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
 @media (max-width:700px){
   .gridwrap{display:none}.agenda{display:flex}.panel .two{grid-template-columns:1fr}
+  .panel.withchat{flex-direction:column;height:auto;max-height:92vh;overflow:auto}
+  .panel.withchat .pmain{overflow:visible}
+  .panel.withchat .pmain .row{position:static;border-top:0}
+  .panel.withchat .chat{width:auto;border-left:0;border-top:1px solid var(--line)}
+  .chat .msgs{max-height:none;overflow:visible}
   .deskhint{display:none}.phonehint{display:block}.dk{display:none}.ph{display:inline}
   body{padding-block:12px 32px}
   header{padding:16px;gap:12px}
@@ -248,17 +287,17 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="fbtn" type="button" data-aud="public" aria-pressed="false"><i class="sw pub"></i>Public / LinkedIn followers</button>
     <button class="linkbtn" type="button" id="showAll" hidden>Show all</button>
     <span class="static"><i class="sw" style="background:var(--block);border:1px solid var(--blockfg)"></i>AD Connect blackout</span>
-    <span class="static"><i class="sw" style="border:1px dashed var(--gold)"></i>Webinar / event day</span>
     <span class="lbl">Channel:</span>
     <button class="fbtn" type="button" data-ch="email" aria-pressed="false">Email</button>
+    <button class="fbtn" type="button" data-ch="webinar" aria-pressed="false"><i class="sw" style="border:1px dashed var(--gold);border-left:4px solid var(--gold)"></i>Webinar / event</button>
     <button class="fbtn" type="button" data-ch="linkedin" aria-pressed="false">LinkedIn</button>
     <button class="fbtn" type="button" data-ch="web" aria-pressed="false">Website / landing page</button>
     <button class="fbtn" type="button" data-ch="dsc" aria-pressed="false">DSC post</button>
     <button class="fbtn" type="button" data-ch="other" aria-pressed="false">Other</button>
   </div>
   <details class="help"><summary>How to use</summary>
-  <p class="hint phonehint">Tap an item to edit it. Tap a color to filter.</p>
-  <p class="hint deskhint">Click an item to edit it. Drag to move it. Click a color to filter.</p>
+  <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap a color to filter.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter.</p>
   </details>
 
   <div class="gridwrap"><div class="grid" id="grid"></div></div>
@@ -268,11 +307,13 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 
 <div class="shade" id="shade" hidden>
   <form class="panel" id="form" autocomplete="off">
+   <div class="pmain">
     <h2 id="ftitle">Edit email</h2>
     <label>Name<input id="f-title" required maxlength="120"></label>
     <label>Channel
       <select id="f-ch">
         <option value="email">Email</option>
+        <option value="webinar">Webinar / event</option>
         <option value="linkedin">LinkedIn</option>
         <option value="web">Website / landing page</option>
         <option value="dsc">DSC post</option>
@@ -289,7 +330,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
         <option value="members">Members</option>
         <option value="suppliers">Suppliers</option>
         <option value="public">Public / LinkedIn followers</option>
-        <option value="event">Webinar / event day (not a send)</option>
+        <option value="event">No specific audience (event day)</option>
         <option value="blackout">AD Connect blackout</option>
       </select>
     </label>
@@ -324,7 +365,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
       </select>
       <span class="kkwhy" id="f-kk-why"></span>
     </label>
-    <label>Note (optional)<textarea id="f-note" maxlength="300"></textarea></label>
+    <label>Topic (optional)<textarea id="f-note" maxlength="300" placeholder="What's this about? Key message, offer, link"></textarea></label>
     <p class="warnline" id="f-warn" hidden></p>
     <p class="meta" id="f-meta"></p>
     <div class="row">
@@ -334,6 +375,16 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
       <button class="btn" id="f-cancel" type="button">Close</button>
       <button class="btn primary" id="f-save" type="submit">Save</button>
     </div>
+   </div>
+   <section class="chat" id="chat" aria-label="Comments">
+    <h3>Comments <span class="ccount" id="c-count"></span></h3>
+    <div class="msgs" id="c-list" aria-live="polite"></div>
+    <div class="compose" id="c-compose">
+      <textarea id="c-text" maxlength="1000" rows="2" placeholder="Write a comment"></textarea>
+      <button class="btn primary" id="c-send" type="button">Send</button>
+    </div>
+    <p class="chint" id="c-hint">Enter to send, Shift+Enter for a new line.</p>
+   </section>
   </form>
 </div>
 
@@ -377,9 +428,11 @@ var DIVS=[["iesd","IESD US"],["isc","ISC US"],["bpt","BPT US"],["phcp","PHCP US"
 var KK_AUDS=["adsup","mprosp","mpart","members","suppliers"];  /* AD members and suppliers. Not Non-AD prospects, not AD Associates */
 var KK={needed:"Needs IESD approval",requested:"Sent to IESD",approved:"IESD approved",redo:"Date moved: re-check with IESD"};
 var kkOnly=false;
-var CH={email:"Email",linkedin:"LinkedIn",web:"Website",dsc:"DSC post",other:"Other"};
+var CH={email:"Email",webinar:"Webinar / event",linkedin:"LinkedIn",web:"Website",dsc:"DSC post",other:"Other"};
 var chfilter=[]; try{chfilter=JSON.parse(localStorage.getItem("live-cal-ch")||"[]")||[];}catch(e){chfilter=[];}
-function chOf(e){return (e&&e.channel)||"email";}
+/* Older event-day items were saved as audience "event"; they count as the Webinar channel */
+function chOf(e){if(e&&e.aud==="event")return "webinar";return (e&&e.channel)||"email";}
+function isWebinar(e){return chOf(e)==="webinar";}
 function isEmail(e){return chOf(e)==="email";}
 var NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -399,9 +452,9 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function parse(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function nice(k){if(!k)return "";var d=parse(k);return DOW[d.getDay()]+" "+SHORT[d.getMonth()]+" "+d.getDate();}
-function isSend(e){return e&&e.aud!=="event"&&e.aud!=="blackout";}
+function isSend(e){return e&&e.aud!=="event"&&e.aud!=="blackout"&&!isWebinar(e);}
 function list(){return Object.keys(items).map(function(id){return Object.assign({id:id},items[id]);});}
-function visible(e){if(kkOnly)return needsKelly(e);if(!isSend(e))return true;if(chfilter.length&&chfilter.indexOf(chOf(e))<0)return false;if(!filter.length)return true;return filter.indexOf(e.aud)>-1;}
+function visible(e){if(kkOnly)return needsKelly(e);if(e.aud==="blackout")return true;if(chfilter.length&&chfilter.indexOf(chOf(e))<0)return false;if(!filter.length||e.aud==="event")return true;return filter.indexOf(e.aud)>-1;}
 function onDay(k){return list().filter(function(e){return e.date===k&&visible(e);}).sort(function(a,b){return (a.sort||0)-(b.sort||0)||String(a.title).localeCompare(b.title);});}
 function isBlackout(k){return list().some(function(e){return e.date===k&&e.aud==="blackout";});}
 function warnings(e){
@@ -424,11 +477,13 @@ function stOf(e){return (e.date&&e.date<key(new Date())&&isSend(e))?"sent":(e.st
 function evHtml(e){
   var a=AUD[e.aud]||AUD.members, w=warnings(e), send=isSend(e), st=stOf(e);
   var drag=e.aud!=="blackout";
-  return '<button type="button" class="ev '+a.cls+(send&&st==="sent"?" sent":"")+'" data-id="'+esc(e.id)+'"'+(drag?' draggable="true"':'')+'>'+
-    (e.note?'<span class="nt" aria-hidden="true"></span>':'')+(send&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
+  var cn=cCount(e.id);
+  return '<button type="button" class="ev '+a.cls+(isWebinar(e)&&e.aud!=="event"?" webinar":"")+(send&&st==="sent"?" sent":"")+'" data-id="'+esc(e.id)+'"'+(drag?' draggable="true"':'')+'>'+
+    (e.note?'<span class="nt" aria-hidden="true"></span>':'')+(e.aud!=="blackout"&&!isEmail(e)?'<span class="ch">'+esc(CH[chOf(e)]||chOf(e))+'</span>':'')+esc(e.title)+
     (a.label&&e.aud!=="blackout"?'<small>'+esc(a.label)+(divLabel(e)?' \u00b7 '+esc(divLabel(e)):'')+'</small>':'')+
     (send?'<span class="st">'+esc(STATUS[st]||st)+'</span>':'')+
     (kellyState(e)&&!(kellyState(e)!=="approved"&&(st==="sent"||e.date<key(new Date())))?'<span class="kk kk-'+kellyState(e)+'">'+esc(kellyState(e)==="approved"?"\u2713 IESD approved":kellyState(e)==="requested"?"IESD: sent":kellyState(e)==="redo"?"IESD: re-check date":"Needs IESD approval")+'</span>':'')+
+    (cn?'<span class="cc" title="'+cn+' comment'+(cn>1?'s':'')+'">'+cn+'</span>':'')+
     (w.length?'<span class="w">! '+esc(w.join(", "))+'</span>':'')+'</button>';
 }
 /* Weekly LinkedIn cadence: an open slot shows on every upcoming Friday that has no LinkedIn post yet */
@@ -450,14 +505,14 @@ function render(){
     var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=key(d);
     var cls=["cell"]; if(d.getMonth()!==m)cls.push("out"); if(d.getDay()===0||d.getDay()===6)cls.push("wk");
     var blk=isBlackout(k); if(blk)cls.push("blk"); if(k===today)cls.push("today");
-    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><b>'+d.getDate()+'</b>'+(blk?'<span class="tag">No sends</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
+    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
   }
   $("grid").innerHTML=h;
   var a="";
   for(var dd=1;dd<=last.getDate();dd++){
     var dt=new Date(y,m,dd), kk=key(dt), l=onDay(kk), wd=dt.getDay();
     var ac="aday"+(isBlackout(kk)?" blk":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length?"":" empty");
-    a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small></div><div class="list">'+
+    a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d" role="button" tabindex="0" aria-label="Add something on '+nice(kk)+'">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small>'+(l.length||linkedinSlot(kk)?'<span class="plus">+ Add</span>':'')+'</div><div class="list">'+
       (l.length||linkedinSlot(kk)?l.map(evHtml).join("")+linkedinSlot(kk):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
   $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
@@ -469,7 +524,7 @@ function renderFilter(){
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   document.querySelectorAll(".fbtn[data-ch]").forEach(function(b){b.setAttribute("aria-pressed",chfilter.indexOf(b.getAttribute("data-ch"))>-1?"true":"false");});
-  document.querySelectorAll(".fbtn[data-ch]").forEach(function(b){var c=b.getAttribute("data-ch");b.hidden=!(c==="email"||c==="linkedin"||chfilter.indexOf(c)>-1||list().some(function(e){return chOf(e)===c;}));});
+  document.querySelectorAll(".fbtn[data-ch]").forEach(function(b){var c=b.getAttribute("data-ch");b.hidden=!(c==="email"||c==="webinar"||c==="linkedin"||chfilter.indexOf(c)>-1||list().some(function(e){return chOf(e)===c;}));});
   $("legend").classList.toggle("filtered",filter.length>0||chfilter.length>0);
   $("showAll").hidden=!filter.length&&!chfilter.length;
   var td=key(new Date()), open=list().filter(function(e){var s=kellyState(e);return e.date>=td&&stOf(e)!=="sent"&&(s==="needed"||s==="redo"||s==="requested");}).length;
@@ -509,6 +564,8 @@ document.addEventListener("mouseover",function(ev){
   var ks=kellyState(e);if(ks){var kd=document.createElement("div");kd.className="tw";kd.textContent=KK[ks]+(ks==="redo"?" (she approved "+nice(e.kk_date)+")":"");tip.appendChild(kd);}
   if(divLabel(e)){var dv=document.createElement("div");dv.className="tl";dv.textContent="Divisions: "+divLabel(e);tip.appendChild(dv);}
   if(e.note){var n=document.createElement("div");n.className="tn";n.textContent=e.note;tip.appendChild(n);}
+  var cl=comments[b.getAttribute("data-id")]||[];
+  if(cl.length){var lc=cl[cl.length-1],cm=document.createElement("div");cm.className="tn";cm.textContent=cl.length+" comment"+(cl.length>1?"s":"")+". Latest from "+(lc.who||"Someone")+": "+(lc.body.length>90?lc.body.slice(0,90)+"…":lc.body);tip.appendChild(cm);}
   if(w.length){var ww=document.createElement("div");ww.className="tw";ww.textContent="Heads up: "+w.join(", ");tip.appendChild(ww);}
   if(e.updated_by){var u=document.createElement("div");u.className="tl";u.style.marginTop="6px";u.textContent="Last changed by "+e.updated_by;tip.appendChild(u);}
   tip.hidden=false;
@@ -523,7 +580,12 @@ window.addEventListener("scroll",function(){tip.hidden=true;},true);
 /* ---- click / drag ---- */
 document.addEventListener("click",function(ev){var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
   var sl=ev.target.closest(".slot");if(sl){openEditor(null);$("ftitle").textContent="Plan LinkedIn post";$("f-ch").value="linkedin";$("f-aud").value="public";$("f-title").value="LinkedIn post";$("f-date").value=sl.getAttribute("data-date");updAud();updWarn();$("f-title").select();return;}
-  var ad=ev.target.closest(".addday");if(ad){openEditor(null);$("f-date").value=ad.getAttribute("data-date");updAud();updWarn();}});
+  var ad=ev.target.closest(".addday,.dnum");if(ad){addOn(ad.getAttribute("data-date"));return;}
+  var ag=ev.target.closest(".aday .d");if(ag){addOn(ag.parentNode.getAttribute("data-date"));return;}
+  /* Clicking empty space in a day box adds on that day */
+  var cell=ev.target.closest(".cell");if(cell&&!ev.target.closest("button")){addOn(cell.getAttribute("data-date"));}});
+document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches&&ev.target.matches(".aday .d")){ev.preventDefault();addOn(ev.target.parentNode.getAttribute("data-date"));}});
+function addOn(k){openEditor(null);$("f-date").value=k;$("ftitle").textContent="Add to "+nice(k);updAud();updWarn();}
 document.addEventListener("dragstart",function(ev){var b=ev.target.closest&&ev.target.closest(".ev");if(!b)return;tip.hidden=true;dragId=b.getAttribute("data-id");b.classList.add("dragging");try{ev.dataTransfer.setData("text/plain",dragId);ev.dataTransfer.effectAllowed="copyMove";}catch(e){}});
 document.addEventListener("dragend",function(){dragId=null;document.querySelectorAll(".dragging,.over").forEach(function(n){n.classList.remove("dragging","over");});});
 document.addEventListener("dragover",function(ev){var c=ev.target.closest&&ev.target.closest(".cell");if(!c||!dragId)return;ev.preventDefault();try{ev.dataTransfer.dropEffect=ev.altKey?"copy":"move";}catch(e){}document.querySelectorAll(".over").forEach(function(n){if(n!==c)n.classList.remove("over");});c.classList.add("over");});
@@ -545,7 +607,7 @@ function describe(b,a){
   if((b.status||"planned")!==(a.status||"planned")&&isSend(a))parts.push("set "+q(a.title)+" to "+STATUS[a.status||"planned"]);
   if(b.aud!==a.aud)parts.push("changed the audience of "+q(a.title));
   if(chOf(b)!==chOf(a))parts.push("changed "+q(a.title)+" to "+CH[chOf(a)]);
-  if((b.note||"")!==(a.note||""))parts.push("updated the note on "+q(a.title));
+  if((b.note||"")!==(a.note||""))parts.push("updated the topic on "+q(a.title));
   if((b.divisions||"all")!==(a.divisions||"all"))parts.push("set the divisions for "+q(a.title)+" to "+(divLabel(a)||"all divisions"));
   if((b.kk_status||"")!==(a.kk_status||"")&&needsKelly(a))parts.push(a.kk_status==="approved"?"marked "+q(a.title)+" approved by IESD for "+nice(a.kk_date):a.kk_status==="requested"?"marked "+q(a.title)+" as sent to IESD":"cleared IESD approval on "+q(a.title));
   return parts.join("; ");
@@ -559,7 +621,7 @@ function cp(o){return o?Object.assign({},o):null;}
 function applyState(id,state,detail){
   if(state)items[id]=Object.assign(cp(state),{updated_by:myName||"Someone"}); else delete items[id];
   render();
-  (state?save(id,state,detail):remove(id,detail)).catch(function(){toast("That change didn’t save. Reloading the calendar.");load();});
+  (state?save(id,state,detail):remove(id,detail)).catch(function(){toast(state&&state.channel==="webinar"&&state.aud!=="event"?"Webinar didn’t save. The database needs its one-time update (see SETUP.md).":"That change didn’t save. Reloading the calendar.");load();});
 }
 function change(id,after,msg){
   if(!myName){askName(function(){change(id,after,msg);});return;}
@@ -606,16 +668,18 @@ function openEditor(id,prefill){
   editingId=id||null;
   var e=id?items[id]:(prefill||{title:"",aud:"mpart",date:key(new Date()),note:"",status:"planned"});
   $("ftitle").textContent=id?"Edit":(prefill?"Duplicate":"Add to calendar"); $("f-ch").value=e.channel||"email";
+  $("f-ch").value=chOf(e);
   $("f-title").value=e.title||""; $("f-aud").value=e.aud||"mpart"; $("f-date").value=e.date||""; $("f-note").value=e.note||""; $("f-status").value=id?stOf(e):(e.status||"planned"); setDivs(e.divisions||"all"); $("f-kk").value=(e.kk_status==="approved"&&e.kk_date&&e.kk_date!==e.date)?"":(e.kk_status||"");
   $("f-del").hidden=!id; $("f-dup").hidden=!id; armDelete(false); updAud(); updWarn();
   var meta="";
   if(id&&e.updated_at)meta="Last changed "+new Date(e.updated_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+(e.updated_by?" by "+e.updated_by:"");
   if(prefill)meta="Pick the new date, then Save. The original stays where it is.";
   $("f-meta").textContent=meta;
+  $("form").classList.toggle("withchat",!!id); $("c-text").value=""; renderChat();
   $("shade").hidden=false; (prefill?$("f-date"):$("f-title")).focus();
 }
 function closeEditor(){$("shade").hidden=true;editingId=null;}
-function updAud(){var a=$("f-aud").value, send=!(a==="event"||a==="blackout");$("f-status-wrap").style.visibility=send?"visible":"hidden";$("f-div-wrap").hidden=!send;
+function updAud(){var a=$("f-aud").value, aud=!(a==="event"||a==="blackout"), send=aud&&$("f-ch").value!=="webinar";$("f-status-wrap").style.visibility=send?"visible":"hidden";$("f-div-wrap").hidden=!aud;
   var need=needsKelly({aud:a,divisions:getDivs(),channel:$("f-ch").value});$("f-kk-wrap").hidden=!need;
   $("f-kk-why").textContent=need?"Goes to IESD US members or suppliers, so IESD approves the date.":"";}
 function getDivs(){var all=$("div-all").checked;if(all)return "all";var l=[];DIVS.forEach(function(d){if($("div-"+d[0]).checked)l.push(d[0]);});return l.length?l.join(","):"all";}
@@ -627,7 +691,9 @@ document.addEventListener("change",function(ev){var t=ev.target;if(!t.closest||!
   updAud();});
 function updWarn(){var w=warnings({title:$("f-title").value,aud:$("f-aud").value,date:$("f-date").value,channel:$("f-ch").value});$("f-warn").hidden=!w.length;$("f-warn").textContent=w.length?"Heads up: "+w.join(", ")+".":"";}
 ["f-title","f-aud","f-date"].forEach(function(f){$(f).addEventListener("input",function(){updAud();updWarn();});});
-$("f-ch").addEventListener("change",function(){if(!editingId&&$("f-ch").value==="linkedin"&&$("f-aud").value==="mpart")$("f-aud").value="public";updAud();updWarn();});
+$("f-aud").addEventListener("change",function(){if($("f-aud").value==="event")$("f-ch").value="webinar";updAud();updWarn();});
+$("f-ch").addEventListener("change",function(){var c=$("f-ch").value;if(!editingId&&c==="linkedin"&&$("f-aud").value==="mpart")$("f-aud").value="public";
+  if(c!=="webinar"&&$("f-aud").value==="event")$("f-aud").value="mpart";updAud();updWarn();});
 $("f-cancel").onclick=closeEditor;
 $("shade").addEventListener("click",function(ev){if(ev.target===$("shade"))closeEditor();});
 $("add").onclick=function(){openEditor(null);};
@@ -667,6 +733,52 @@ $("historyBtn").onclick=function(){$("drawer").hidden=!$("drawer").hidden;if(!$(
 $("drawerClose").onclick=function(){$("drawer").hidden=true;};
 
 
+/* ---- comments (chat thread on each item) ---- */
+var comments={}, commentsOn=null;
+function cCount(id){return (comments[id]||[]).length;}
+function addComment(c){var l=comments[c.send_id]=comments[c.send_id]||[];if(l.some(function(x){return x.id===c.id;}))return;
+  l.push(c);l.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});render();if(editingId===c.send_id)renderChat(true);}
+function cTime(iso){var d=new Date(iso);return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
+function cDay(iso){var d=new Date(iso),t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+  if(d.toDateString()===t.toDateString())return "Today";if(d.toDateString()===y.toDateString())return "Yesterday";
+  return d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"});}
+function renderChat(scroll){
+  var box=$("c-list"); if(!box)return; box.innerHTML="";
+  var id=editingId, l=id?(comments[id]||[]):[];
+  $("c-count").textContent=l.length?"("+l.length+")":"";
+  $("c-compose").hidden=$("c-hint").hidden=commentsOn===false; $("c-send").disabled=commentsOn===false;
+  if(commentsOn===false){var p0=document.createElement("p");p0.className="cempty";p0.textContent="Comments aren’t switched on yet. They need a one-time database update (see SETUP.md).";box.appendChild(p0);return;}
+  if(!l.length){var p=document.createElement("p");p.className="cempty";p.textContent="No comments yet. Ask a question, flag a change, or drop a link for the team.";box.appendChild(p);return;}
+  var lastDay="";
+  l.forEach(function(c){
+    var dy=cDay(c.at); if(dy!==lastDay){var s=document.createElement("div");s.className="daysep";s.textContent=dy;box.appendChild(s);lastDay=dy;}
+    var m=document.createElement("div"); m.className="msg"+(myName&&c.who===myName?" me":"");
+    var h=document.createElement("div"); h.className="mh"; var w=document.createElement("b"); w.textContent=c.who||"Someone"; h.appendChild(w); h.appendChild(document.createTextNode(" · "+cTime(c.at)));
+    var bd=document.createElement("div"); bd.className="mb"; bd.textContent=c.body;
+    m.appendChild(h); m.appendChild(bd); box.appendChild(m);
+  });
+  box.scrollTop=box.scrollHeight;
+  if(scroll){var last=box.lastElementChild;if(last&&last.scrollIntoView&&window.matchMedia("(max-width:700px)").matches)last.scrollIntoView({block:"nearest"});}
+}
+function postComment(){
+  var t=$("c-text").value.trim(), id=editingId; if(!t||!id||!sb||commentsOn===false)return;
+  if(!myName){askName(postComment);return;}
+  $("c-send").disabled=true;
+  sb.from("comments").insert({send_id:id,who:myName,body:t}).select().single().then(function(r){
+    $("c-send").disabled=false;
+    if(r.error){toast("That comment didn’t post. Try again.");return;}
+    if($("c-text").value.trim()===t)$("c-text").value="";
+    addComment(r.data); $("c-text").focus();
+  });
+}
+$("c-send").onclick=postComment;
+$("c-text").addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();postComment();}});
+async function loadComments(){
+  var r=await sb.from("comments").select("*").order("at",{ascending:true});
+  if(r.error){commentsOn=false;renderChat();return;}
+  commentsOn=true; var m={}; r.data.forEach(function(c){(m[c.send_id]=m[c.send_id]||[]).push(c);}); comments=m; render(); renderChat();
+}
+
 /* ---- swipe between months on phones ---- */
 (function(){var sx=null,sy=null,el=document.getElementById("agenda");
   el.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;},{passive:true});
@@ -686,7 +798,7 @@ showWho(); render();
 (async function(){
   if(!window.supabase){setStatus("Couldn’t connect. Check your internet and reload.",false);return;}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  await load(); loadChanges();
+  await load(); loadChanges(); loadComments();
   var td=document.querySelector(window.matchMedia("(max-width:700px)").matches?'.aday.today':'.cell.today');if(td){var bx=td.getBoundingClientRect();if(bx.top<0||bx.bottom>window.innerHeight)td.scrollIntoView({block:"center"});}
   sb.channel("sends-live")
     .on("postgres_changes",{event:"*",schema:"public",table:"sends"},function(p){
@@ -698,8 +810,9 @@ showWho(); render();
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"changes"},function(p){
       changes.unshift(p.new); if(changes.length>50)changes.pop(); if(!$("drawer").hidden)renderChanges();
     })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"comments"},function(p){addComment(p.new);})
     .subscribe();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){load();loadChanges();}});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){load();loadChanges();loadComments();}});
   setInterval(function(){if(!$("drawer").hidden)renderChanges();},60000);
 })();
 
