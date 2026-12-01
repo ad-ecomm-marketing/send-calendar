@@ -29,6 +29,7 @@
   --c-sup:#b3d3a9; --c-sup-fg:#1c3a17; --c-sup-bar:#2c5025;
   --c-assoc:#d8f0ed; --c-assoc-fg:#1a5850; --c-assoc-bar:#2f8f84;
   --c-pub:#f7e1ea; --c-pub-fg:#7d1f45; --c-pub-bar:#b8466f;
+  --c-sprov:#fbe3d3; --c-sprov-fg:#7a3a12; --c-sprov-bar:#c9682a;
   --c-event-fg:#3f4a3c;
 }
 @media (prefers-color-scheme: dark){:root{
@@ -44,6 +45,7 @@
   --c-sup:#2a4a2b; --c-sup-fg:#cdeec2; --c-sup-bar:#79bd6c;
   --c-assoc:#16302d; --c-assoc-fg:#a6e0d8; --c-assoc-bar:#5cc3b6;
   --c-pub:#3a1a27; --c-pub-fg:#f2b8cf; --c-pub-bar:#e07aa3;
+  --c-sprov:#3d2415; --c-sprov-fg:#f5c3a0; --c-sprov-bar:#e08a4f;
   --c-event-fg:#c9d4c6; color-scheme:dark}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
@@ -139,6 +141,26 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .sup{background:var(--c-sup);color:var(--c-sup-fg);border-color:var(--c-sup-bar)}
 .assoc{background:var(--c-assoc);color:var(--c-assoc-fg);border-color:var(--c-assoc-bar)}
 .pub{background:var(--c-pub);color:var(--c-pub-fg);border-color:var(--c-pub-bar)}
+.sprov{background:var(--c-sprov);color:var(--c-sprov-fg);border-color:var(--c-sprov-bar)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:6px 12px;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tab .tn2{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:.78em;color:var(--fg)}
+.pane{display:flex;flex-direction:column;gap:12px;min-width:0}
+#pane-t{flex:1;min-height:0;gap:8px}
+.dtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dtools button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:.88rem;color:var(--fg);cursor:pointer}
+.dtools button:hover{border-color:var(--green)}
+.dtools .tcount{margin-left:auto;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dtools .tcount.over{color:var(--blockfg);font-weight:700}
+.doc{flex:1;min-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:16px 20px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;cursor:text}
+.doc:focus{outline:2px solid var(--gold);outline-offset:1px}
+.doc:empty::before{content:attr(data-ph);color:var(--muted)}
+.doc ul{margin:0;padding-left:24px}
+.doc li{margin:2px 0}
+.doc div{min-height:1.5em}
+.dhint{font-size:.78rem;color:var(--muted);margin:0}
 .ev .ch{display:block;width:fit-content;font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;opacity:.85}
 .ev .ch::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:currentColor;margin-right:5px;vertical-align:0}
 .legend .sep{flex-basis:100%;height:0}
@@ -330,11 +352,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <span class="lbl">Audience:</span>
     <button class="fbtn" type="button" data-aud="nonad" aria-pressed="false"><i class="sw nonad"></i>Non-AD Supplier Prospects</button>
     <button class="fbtn" type="button" data-aud="adsup" aria-pressed="false"><i class="sw adsup"></i>AD Supplier Prospects</button>
+    <button class="fbtn" type="button" data-aud="suppliers" aria-pressed="false"><i class="sw sup"></i>Supplier Participants</button>
     <button class="fbtn" type="button" data-aud="mprosp" aria-pressed="false"><i class="sw mprosp"></i>Member Prospects</button>
     <button class="fbtn" type="button" data-aud="mpart" aria-pressed="false"><i class="sw mpart"></i>Member Participants</button>
+    <button class="fbtn" type="button" data-aud="sprov" aria-pressed="false"><i class="sw sprov"></i>Service Providers</button>
     <button class="fbtn" type="button" data-aud="assoc" aria-pressed="false"><i class="sw assoc"></i>AD Associates</button>
-    <button class="fbtn" type="button" data-aud="members" aria-pressed="false"><i class="sw mem"></i>Members</button>
-    <button class="fbtn" type="button" data-aud="suppliers" aria-pressed="false"><i class="sw sup"></i>Suppliers</button>
     <button class="fbtn" type="button" data-aud="public" aria-pressed="false"><i class="sw pub"></i>Public / LinkedIn followers</button>
     <button class="linkbtn" type="button" id="showAll" hidden>Show all</button>
     <span class="sep"></span>
@@ -364,6 +386,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   <form class="panel" id="form" autocomplete="off">
    <div class="pmain">
     <h2 id="ftitle">Edit email</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" id="tab-d" role="tab" aria-selected="true" aria-controls="pane-d">Details</button>
+      <button type="button" class="tab" id="tab-t" role="tab" aria-selected="false" aria-controls="pane-t">Topics <span class="tn2" id="t-n" hidden></span></button>
+    </div>
+    <div class="pane" id="pane-d" role="tabpanel">
     <label>Name<input id="f-title" required maxlength="120"></label>
     <label>Channel
       <select id="f-ch">
@@ -379,11 +406,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
       <select id="f-aud">
         <option value="nonad">Non-AD Supplier Prospects</option>
         <option value="adsup">AD Supplier Prospects</option>
+        <option value="suppliers">Supplier Participants</option>
         <option value="mprosp">Member Prospects</option>
         <option value="mpart">Member Participants</option>
+        <option value="sprov">Service Providers</option>
         <option value="assoc">AD Associates</option>
-        <option value="members">Members</option>
-        <option value="suppliers">Suppliers</option>
         <option value="public">Public / LinkedIn followers</option>
         <option value="event">No specific audience (event day)</option>
         <option value="blackout">AD Connect blackout</option>
@@ -423,7 +450,17 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
       </select>
       <span class="kkwhy" id="f-kk-why"></span>
     </label>
-    <label>Topic (optional)<textarea id="f-note" maxlength="300" placeholder="What's this about? Key message, offer, link"></textarea></label>
+    </div>
+    <div class="pane" id="pane-t" role="tabpanel" hidden>
+      <div class="dtools">
+        <button type="button" id="t-ul" title="Bulleted list">&bull; Bullets</button>
+        <button type="button" id="t-out" title="Move bullet left (Shift+Tab)">&larr; Outdent</button>
+        <button type="button" id="t-in" title="Move bullet right (Tab)">Indent &rarr;</button>
+        <span class="tcount" id="t-count"></span>
+      </div>
+      <div class="doc" id="f-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Topics" data-ph="List what this send covers. Start typing for bullets."></div>
+      <p class="dhint">Enter for a new bullet. Tab to indent, Shift+Tab to outdent. Click Save when you’re done.</p>
+    </div>
     <p class="warnline" id="f-warn" hidden></p>
     <p class="meta" id="f-meta"></p>
     <div class="row">
@@ -489,8 +526,9 @@ var AUD={
   mprosp:{label:"Member Prospects",cls:"mprosp"},
   mpart:{label:"Member Participants",cls:"mpart"},
   assoc:{label:"AD Associates",cls:"assoc"},
-  members:{label:"Members",cls:"mem"},
-  suppliers:{label:"Suppliers",cls:"sup"},
+  members:{label:"Member Participants",cls:"mpart"},
+  suppliers:{label:"Supplier Participants",cls:"sup"},
+  sprov:{label:"Service Providers",cls:"sprov"},
   event:{label:"",cls:"event"},
   blackout:{label:"No sends",cls:"blkev"},
   holiday:{label:"Holiday",cls:"holev"},
@@ -508,7 +546,79 @@ function isMine(e){return !!myName&&norm(e.owner)===norm(myName);}
 function matches(e){if(!query)return true;var a=AUD[e.aud]||{};return [e.title,e.note,e.owner,a.label,CH[chOf(e)]].some(function(x){return norm(x).indexOf(query)>-1;});}
 function byDate(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.sort||0)-(b.sort||0)||String(a.title).localeCompare(b.title);}
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
-function topicLine(e){var n=String(e.note||"").replace(/\s*\n+\s*/g," \u00b7 ").trim();if(!n||norm(e.title).indexOf(norm(n))>-1)return "";return n;}
+function topicLine(e){var n=String(e.note||"").split("\n").map(function(l){return l.replace(/^\s*[-\u2022*]\s+/,"").trim();}).filter(Boolean).join(" \u00b7 ");if(!n||norm(e.title).indexOf(norm(n))>-1)return "";return n;}
+/* ---- Topics tab: a small bulleted document, saved as plain text ("- " bullets, two spaces per indent level) ---- */
+function noteLimit(){return hasV4?4000:300;}
+function setDoc(text){
+  var root=$("f-doc"), stack=[]; root.innerHTML="";
+  String(text||"").replace(/\r/g,"").split("\n").forEach(function(line){
+    var m=/^(\s*)[-\u2022*]\s+(.*)$/.exec(line);
+    if(m){
+      var depth=Math.min(Math.floor(m[1].replace(/\t/g,"  ").length/2),stack.length);
+      while(stack.length>depth+1)stack.pop();
+      while(stack.length<depth+1){var ul=document.createElement("ul"), par=stack.length?(stack[stack.length-1].lastElementChild||stack[stack.length-1]):root;par.appendChild(ul);stack.push(ul);}
+      var li=document.createElement("li"); li.textContent=m[2]; stack[depth].appendChild(li);
+    }else{
+      stack=[]; if(!line&&!root.childNodes.length)return;
+      var d=document.createElement("div"); if(line)d.textContent=line; else d.appendChild(document.createElement("br")); root.appendChild(d);
+    }
+  });
+  updDoc();
+}
+function getDoc(){
+  var lines=[], cur=null;
+  function open(pre){close();cur={pre:pre,t:""};}
+  function close(){if(cur){lines.push((cur.pre+cur.t.replace(/\u00a0/g," ")).replace(/\s+$/,""));cur=null;}}
+  (function walk(node,depth){
+    for(var c=node.firstChild;c;c=c.nextSibling){
+      if(c.nodeType===3){var t=c.nodeValue.replace(/\n/g," ");if(!cur&&!t.trim())continue;if(!cur)cur={pre:"",t:""};cur.t+=t;}
+      else if(c.nodeType===1){
+        var tag=c.tagName;
+        if(tag==="UL"||tag==="OL"){close();walk(c,depth+1);close();}
+        else if(tag==="LI"){open(new Array(Math.max(depth,1)).join("  ")+"- ");walk(c,depth);close();}
+        else if(tag==="BR"){if(cur)close();else lines.push("");}
+        else if(tag==="DIV"||tag==="P"){if(cur&&!cur.t&&c.parentNode.tagName==="LI")walk(c,depth);else{open("");walk(c,depth);close();}}
+        else walk(c,depth);
+      }
+    }
+  })($("f-doc"),0); close();
+  lines=lines.filter(function(l){return !/^\s*-$/.test(l);});
+  return lines.join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\n+|\s+$/g,"");
+}
+function updDoc(){
+  var n=getDoc(), lim=noteLimit(), c=$("t-count"), cnt=n?n.split("\n").filter(function(l){return l.trim();}).length:0;
+  c.textContent=n.length+" / "+lim; c.classList.toggle("over",n.length>lim);
+  $("t-n").hidden=!cnt; $("t-n").textContent=cnt?String(cnt):"";
+  var root=$("f-doc"); if(!root.textContent.trim()&&!root.querySelector("li")&&document.activeElement!==root)root.innerHTML="";
+}
+function showTab(k){
+  $("pane-d").hidden=k!=="d"; $("pane-t").hidden=k!=="t";
+  $("tab-d").setAttribute("aria-selected",k==="d"?"true":"false"); $("tab-t").setAttribute("aria-selected",k==="t"?"true":"false");
+  if(k==="t")$("f-doc").focus();
+}
+function docCmd(cmd){$("f-doc").focus();try{document.execCommand(cmd,false,null);}catch(e){}updDoc();}
+function caretIn(el){var r=document.createRange();r.selectNodeContents(el);r.collapse(true);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);}
+function inLi(){var sel=window.getSelection();if(!sel.rangeCount)return null;var n=sel.anchorNode;while(n&&n!==$("f-doc")){if(n.nodeType===1&&n.tagName==="LI")return n;n=n.parentNode;}return null;}
+function initDoc(){
+  var doc=$("f-doc");
+  $("tab-d").onclick=function(){showTab("d");}; $("tab-t").onclick=function(){showTab("t");};
+  [["t-ul","insertUnorderedList"],["t-in","indent"],["t-out","outdent"]].forEach(function(b){
+    $(b[0]).addEventListener("mousedown",function(ev){ev.preventDefault();});
+    $(b[0]).onclick=function(){if(b[1]==="indent"&&!inLi())docCmd("insertUnorderedList");else docCmd(b[1]);};
+  });
+  /* An empty document starts as a bullet list, like a fresh outline */
+  doc.addEventListener("focus",function(){if(!doc.textContent.trim()&&!doc.querySelector("li")){doc.innerHTML="<ul><li><br></li></ul>";caretIn(doc.querySelector("li"));}});
+  doc.addEventListener("blur",updDoc);
+  doc.addEventListener("input",updDoc);
+  doc.addEventListener("keydown",function(ev){
+    if(ev.key==="Tab"){ev.preventDefault();if(ev.shiftKey){if(inLi())docCmd("outdent");}else docCmd(inLi()?"indent":"insertUnorderedList");}
+  });
+  doc.addEventListener("paste",function(ev){
+    ev.preventDefault(); var t=(ev.clipboardData||window.clipboardData).getData("text/plain")||"";
+    t=t.replace(/\r/g,"").split("\n").map(function(l){return l.replace(/^\s*[-\u2022*\u25cf\u25cb\u25aa]\s+/,"").replace(/\s+$/,"");}).filter(function(l,i,a){return l||a.length===1;}).join("\n");
+    try{document.execCommand("insertText",false,t);}catch(e){} updDoc();
+  });
+}
 var CH={email:"Email",webinar:"Webinar / event",linkedin:"LinkedIn",web:"Website",dsc:"DSC post",other:"Other"};
 var chfilter=[]; try{chfilter=JSON.parse(localStorage.getItem("live-cal-ch")||"[]")||[];}catch(e){chfilter=[];}
 /* Older event-day items were saved as audience "event"; they count as the Webinar channel */
@@ -692,7 +802,7 @@ document.addEventListener("mouseover",function(ev){
   var l=document.createElement("div");l.className="tl";l.textContent=nice(e.date)+(a.label&&e.aud!=="blackout"?" · "+a.label:"")+(isSend(e)?" · "+(STATUS[stOf(e)]):"")+(e.owner?" · Owner: "+e.owner:"");tip.appendChild(l);
   var ks=kellyState(e);if(ks){var kd=document.createElement("div");kd.className="tw";kd.textContent=KK[ks]+(ks==="redo"?" (she approved "+nice(e.kk_date)+")":"");tip.appendChild(kd);}
   if(divLabel(e)){var dv=document.createElement("div");dv.className="tl";dv.textContent="Divisions: "+divLabel(e);tip.appendChild(dv);}
-  if(e.note){var n=document.createElement("div");n.className="tn";n.textContent=e.note;tip.appendChild(n);}
+  if(e.note){var n=document.createElement("div");n.className="tn";n.textContent=e.note.replace(/^(\s*)- /gm,"$1\u2022 ");tip.appendChild(n);}
   var cl=comments[b.getAttribute("data-id")]||[];
   if(cl.length){var lc=cl[cl.length-1],cm=document.createElement("div");cm.className="tn";cm.textContent=cl.length+" comment"+(cl.length>1?"s":"")+". Latest from "+(lc.who||"Someone")+": "+(lc.body.length>90?lc.body.slice(0,90)+"…":lc.body);tip.appendChild(cm);}
   if(w.length){var ww=document.createElement("div");ww.className="tw";ww.textContent="Heads up: "+w.join(", ");tip.appendChild(ww);}
@@ -737,7 +847,7 @@ function describe(b,a){
   if((b.status||"planned")!==(a.status||"planned")&&isSend(a))parts.push("set "+q(a.title)+" to "+STATUS[a.status||"planned"]);
   if(b.aud!==a.aud)parts.push("changed the audience of "+q(a.title));
   if(chOf(b)!==chOf(a))parts.push("changed "+q(a.title)+" to "+CH[chOf(a)]);
-  if((b.note||"")!==(a.note||""))parts.push("updated the topic on "+q(a.title));
+  if((b.note||"")!==(a.note||""))parts.push("updated the topics on "+q(a.title));
   if((b.owner||"")!==(a.owner||""))parts.push(a.owner?"set the owner of "+q(a.title)+" to "+a.owner:"cleared the owner of "+q(a.title));
   if((b.divisions||"all")!==(a.divisions||"all"))parts.push("set the divisions for "+q(a.title)+" to "+(divLabel(a)||"all divisions"));
   if((b.kk_status||"")!==(a.kk_status||"")&&needsKelly(a))parts.push(a.kk_status==="approved"?"marked "+q(a.title)+" approved by IESD for "+nice(a.kk_date):a.kk_status==="requested"?"marked "+q(a.title)+" as sent to IESD":"cleared IESD approval on "+q(a.title));
@@ -822,8 +932,8 @@ function openEditor(id,prefill){
   var e=id?items[id]:(prefill||{title:"",aud:"mpart",date:key(new Date()),note:"",status:"planned"});
   $("ftitle").textContent=id?"Edit":(prefill?"Duplicate":"Add to calendar"); $("f-ch").value=e.channel||"email";
   $("f-ch").value=chOf(e);
-  $("f-title").value=e.title||""; $("f-aud").value=e.aud||"mpart"; $("f-date").value=e.date||""; $("f-note").value=e.note||""; $("f-owner").value=e.owner||"";
-  $("f-owner-wrap").hidden=!hasV4; $("f-note").maxLength=hasV4?1000:300; $("f-link").hidden=!id;
+  $("f-title").value=e.title||""; $("f-aud").value=e.aud||"mpart"; $("f-date").value=e.date||""; setDoc(e.note||""); showTab("d"); $("f-owner").value=e.owner||"";
+  $("f-owner-wrap").hidden=!hasV4; $("f-link").hidden=!id;
   var names={}; list().forEach(function(x){if(x.owner)names[x.owner]=1;}); changes.forEach(function(c){if(c.who&&!/claude|someone/i.test(c.who))names[c.who]=1;}); if(myName)names[myName]=1;
   $("owners").innerHTML=Object.keys(names).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join(""); $("f-status").value=id?stOf(e):(e.status||"planned"); setDivs(e.divisions||"all"); $("f-kk").value=(e.kk_status==="approved"&&e.kk_date&&e.kk_date!==e.date)?"":(e.kk_status||"");
   $("f-del").hidden=!id; $("f-dup").hidden=!id; armDelete(false); updAud(); updWarn();
@@ -867,9 +977,11 @@ $("f-del").onclick=function(){
   if(!$("f-del").dataset.armed){armDelete(true);return;}
   var id=editingId; closeEditor(); change(id,null,"Deleted");
 };
+$("form").addEventListener("invalid",function(){showTab("d");},true);
 $("form").addEventListener("submit",function(ev){
   ev.preventDefault();
-  var body={title:$("f-title").value.trim(),channel:$("f-ch").value,aud:$("f-aud").value,date:$("f-date").value,note:$("f-note").value.trim(),status:$("f-status").value,divisions:getDivs()};
+  var body={title:$("f-title").value.trim(),channel:$("f-ch").value,aud:$("f-aud").value,date:$("f-date").value,note:getDoc(),status:$("f-status").value,divisions:getDivs()};
+  if(body.note.length>noteLimit()){showTab("t");toast("Topics are "+(body.note.length-noteLimit())+" characters over the "+noteLimit()+" limit. Trim them, then Save.");return;}
   if(hasV4)body.owner=$("f-owner").value.trim();
   if(isMarker(body))body.channel="email";
   var kk=needsKelly(body)?$("f-kk").value:"";body.kk_status=kk;body.kk_date=kk==="approved"?body.date:"";
@@ -962,7 +1074,9 @@ async function loadComments(){
 })();
 
 /* ---- load + live updates ---- */
-function rowToItem(r){return {owner:r.owner||"",date:r.date,aud:r.aud,title:r.title,note:r.note||"",sort:r.sort||0,status:r.status||"planned",channel:r.channel||"email",divisions:r.divisions||"all",kk_status:r.kk_status||"",kk_date:r.kk_date||"",updated_at:r.updated_at,updated_by:r.updated_by||""};}
+/* "Members" was merged into Member Participants: older items saved as "members" show and save as Member Participants */
+var AUD_ALIAS={members:"mpart"};
+function rowToItem(r){return {owner:r.owner||"",date:r.date,aud:AUD_ALIAS[r.aud]||r.aud,title:r.title,note:r.note||"",sort:r.sort||0,status:r.status||"planned",channel:r.channel||"email",divisions:r.divisions||"all",kk_status:r.kk_status||"",kk_date:r.kk_date||"",updated_at:r.updated_at,updated_by:r.updated_by||""};}
 async function load(){
   var r=await sb.from("sends").select("*");
   if(r.error){setStatus("Couldn’t load the calendar. Reload the page.",false);return;}
@@ -970,7 +1084,7 @@ async function load(){
   var next={}; r.data.forEach(function(row){next[row.id]=rowToItem(row);}); items=next; render();
   setStatus("Up to date",true);
 }
-readHash(false); showWho(); render();
+initDoc(); readHash(false); showWho(); render();
 (async function(){
   if(!window.supabase){setStatus("Couldn’t connect. Check your internet and reload.",false);return;}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);

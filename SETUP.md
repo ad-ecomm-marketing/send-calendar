@@ -4,7 +4,7 @@ The calendar page already works. This update switches on the parts that need the
 
 - Comments on each item (and comments showing up in Recent changes)
 - An Owner on each item, plus the "Mine" filter
-- Topics up to 1,000 characters (today the database cuts them at 300)
+- Topics up to 4,000 characters (today the database cuts them at 300)
 - Support for an optional team code (step B)
 
 Nothing in here deletes or rewrites existing calendar items. It is safe to run more than once.
@@ -87,7 +87,7 @@ begin
   if coalesce(trim(p_id), '') = '' or coalesce(trim(p_title), '') = '' then raise exception 'missing id or title'; end if;
   update sends set
     "date" = p_date::date, aud = p_aud, title = left(p_title, 120),
-    note = left(coalesce(p_note, ''), 1000), sort = coalesce(p_sort, 0),
+    note = left(coalesce(p_note, ''), 4000), sort = coalesce(p_sort, 0),
     status = coalesce(nullif(p_status, ''), 'planned'), channel = coalesce(nullif(p_channel, ''), 'email'),
     divisions = coalesce(nullif(p_divisions, ''), 'all'), kk_status = coalesce(p_kk_status, ''),
     kk_date = nullif(p_kk_date, '')::date, owner = left(trim(coalesce(p_owner, '')), 40),
@@ -95,7 +95,7 @@ begin
   where id = p_id;
   if not found then
     insert into sends (id, "date", aud, title, note, sort, status, channel, divisions, kk_status, kk_date, owner, updated_at, updated_by)
-    values (p_id, p_date::date, p_aud, left(p_title, 120), left(coalesce(p_note, ''), 1000), coalesce(p_sort, 0),
+    values (p_id, p_date::date, p_aud, left(p_title, 120), left(coalesce(p_note, ''), 4000), coalesce(p_sort, 0),
       coalesce(nullif(p_status, ''), 'planned'), coalesce(nullif(p_channel, ''), 'email'),
       coalesce(nullif(p_divisions, ''), 'all'), coalesce(p_kk_status, ''), nullif(p_kk_date, '')::date,
       left(trim(coalesce(p_owner, '')), 40), now(), left(coalesce(p_who, ''), 40));
