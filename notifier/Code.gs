@@ -1,11 +1,11 @@
 /**
  * Send Calendar comment notifier (Google Apps Script).
  * The calendar's database calls this web app whenever someone comments.
- * It emails everyone in NOTIFY_TO except the person who wrote the comment.
+ * It emails everyone in NOTIFY_TO, including the person who wrote the comment.
  *
  * To change who gets emails: edit NOTIFY_TO below, then
  * Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
- * Each entry is Name=email. The name must match the name that person uses on the calendar.
+ * Each entry is Name=email.
  */
 const NOTIFY_TO = 'Name=person@example.com, Other Name=other@example.com';
 const CALENDAR_URL = 'https://ad-ecomm-marketing.github.io/send-calendar/';
@@ -31,7 +31,7 @@ function doPost(e) {
       const p = s.split('=');
       return p.length > 1 ? { name: p[0].trim(), email: p[1].trim() } : { name: '', email: p[0].trim() };
     }).filter(function (r) {
-      return r.email && r.name.toLowerCase() !== who.trim().toLowerCase();
+      return r.email;
     }).map(function (r) { return r.email; });
     if (!to.length) return out('skipped: nobody to notify');
 

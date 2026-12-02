@@ -179,7 +179,7 @@ delete from public.calendar_settings where key = 'passcode';
 ## C. Email notifications for comments
 
 Each new comment emails the people on a list, sent from a Gmail account through a small Google Apps Script.
-The commenter doesn't get their own comment. Nothing private lives in this repo (it is public):
+The commenter gets a copy too. Nothing private lives in this repo (it is public):
 the recipient list is inside the script, and the script's web address is in Supabase Vault.
 
 How it fits together:
@@ -188,10 +188,10 @@ How it fits together:
 2. A database trigger (`comments_notify`) posts the comment to the script's web address,
    which is stored in Supabase Vault as `notify_webhook_url`.
 3. The script (Google Apps Script project "Send Calendar comment notifier") emails everyone in its `NOTIFY_TO` list.
-   It ignores any recipients sent to it, skips the commenter, and stops at 60 emails a day.
+   It ignores any recipients sent to it and stops at 60 emails a day.
 
 **To change who gets emails:** open the script at script.google.com, edit the `NOTIFY_TO` line
-(`Name=email` pairs separated by commas; the name must match the name that person uses on the calendar), then
+(`Name=email` pairs separated by commas), then
 **Deploy > Manage deployments > pencil icon > Version: New version > Deploy**. The web address stays the same.
 
 **To pause emails:** in Supabase, Integrations > Vault, delete the `notify_webhook_url` secret.
