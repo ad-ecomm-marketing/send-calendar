@@ -178,58 +178,45 @@ delete from public.calendar_settings where key = 'passcode';
 
 ## C. Email notifications for comments
 
-Sends an email each time someone comments. The commenter doesn't get their own comment.
+Each new comment emails the people on a list, sent from a Gmail account through a small Google Apps Script.
+The commenter doesn't get their own comment. Nothing private lives in this repo (it is public):
+the recipient list is inside the script, and the script's web address is in Supabase Vault.
 
-It needs three things, all stored in Supabase (never in this repo, which is public):
+How it fits together:
 
-1. **A Resend account and API key** (resend.com, free). Save the key in Supabase under
-   **Project Settings > Vault > Add new secret**, with the name `resend_api_key`.
-2. **Who gets the emails**, as `Name=email` pairs. The name must match the name that person uses on the calendar.
-3. **The From address.** Until a domain is verified in Resend, it has to stay `onboarding@resend.dev`,
-   and Resend will only deliver to the email address the Resend account was created with.
-   To email anyone else, verify a domain in Resend (needs DNS records from IT), then change `notify_from`.
+1. Someone comments on the calendar.
+2. A database trigger (`comments_notify`) posts the comment to the script's web address,
+   which is stored in Supabase Vault as `notify_webhook_url`.
+3. The script (Google Apps Script project "Send Calendar comment notifier") emails everyone in its `NOTIFY_TO` list.
+   It ignores any recipients sent to it, skips the commenter, and stops at 60 emails a day.
 
-Run this once (edit the recipients line first):
+**To change who gets emails:** open the script at script.google.com, edit the `NOTIFY_TO` line
+(`Name=email` pairs separated by commas; the name must match the name that person uses on the calendar), then
+**Deploy > Manage deployments > pencil icon > Version: New version > Deploy**. The web address stays the same.
+
+**To pause emails:** in Supabase, Integrations > Vault, delete the `notify_webhook_url` secret.
+
+**To set this up from scratch:** create an Apps Script project with the code in `notifier/Code.gs`,
+deploy it as a web app (Execute as: Me, Who has access: Anyone), save the web app URL in Vault as
+`notify_webhook_url`, then run:
 
 ```sql
 begin;
 create extension if not exists pg_net;
 
-insert into public.calendar_settings (key, value) values ('notify_to', 'Name=person@example.com, Other Name=other@example.com')
-  on conflict (key) do update set value = excluded.value;
-insert into public.calendar_settings (key, value) values ('notify_from', 'Send Calendar <onboarding@resend.dev>')
-  on conflict (key) do nothing;
-insert into public.calendar_settings (key, value) values ('calendar_url', 'https://ad-ecomm-marketing.github.io/send-calendar/')
-  on conflict (key) do nothing;
-
 create or replace function public.notify_comment() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare k text; tos text; frm text; base text; t text; d date; entry text; nm text; em text; rcpt text[] := '{}';
+declare u text; t text; d date;
 begin
-  select decrypted_secret into k from vault.decrypted_secrets where name = 'resend_api_key' limit 1;
-  select value into tos from calendar_settings where key = 'notify_to';
-  if coalesce(k, '') = '' or coalesce(tos, '') = '' then return new; end if;
-  select value into frm from calendar_settings where key = 'notify_from';
-  select value into base from calendar_settings where key = 'calendar_url';
+  select decrypted_secret into u from vault.decrypted_secrets where name = 'notify_webhook_url' limit 1;
+  if coalesce(u, '') = '' then return new; end if;
   select title, "date" into t, d from sends where id = new.send_id;
-  foreach entry in array string_to_array(tos, ',') loop
-    if position('=' in entry) > 0 then nm := trim(split_part(entry, '=', 1)); em := trim(split_part(entry, '=', 2));
-    else nm := ''; em := trim(entry); end if;
-    if em <> '' and lower(nm) is distinct from lower(trim(new.who)) then rcpt := rcpt || em; end if;
-  end loop;
-  if array_length(rcpt, 1) is null then return new; end if;
   perform net.http_post(
-    url := 'https://api.resend.com/emails',
-    headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object(
-      'from', coalesce(frm, 'Send Calendar <onboarding@resend.dev>'),
-      'to', to_jsonb(rcpt),
-      'subject', new.who || ' commented on ' || coalesce(t, 'a calendar item'),
-      'text', new.who || ' commented on "' || coalesce(t, 'a calendar item') || '"'
-        || coalesce(' (' || to_char(d, 'Dy Mon FMDD') || ')', '') || ':' || chr(10) || chr(10)
-        || new.body || chr(10) || chr(10)
-        || 'Open it: ' || coalesce(base, '') || '#item=' || new.send_id
-    )
+    url := u,
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    body := jsonb_build_object('who', new.who, 'body', new.body, 'title', coalesce(t, 'a calendar item'),
+      'date', coalesce(to_char(d, 'Dy Mon FMDD'), ''), 'send_id', new.send_id),
+    timeout_milliseconds := 20000
   );
   return new;
 exception when others then
@@ -240,10 +227,4 @@ drop trigger if exists comments_notify on public.comments;
 create trigger comments_notify after insert on public.comments
   for each row execute function public.notify_comment();
 commit;
-```
-
-To change who gets emails later, run only the `notify_to` line with the new list. To pause emails, run:
-
-```sql
-delete from public.calendar_settings where key = 'notify_to';
 ```
