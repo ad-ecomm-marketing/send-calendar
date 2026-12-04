@@ -269,6 +269,23 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .grid.slimwk .cell.wk .plus{display:none}
 .grid.slimwk .dow:first-child,.grid.slimwk .dow:nth-child(7){letter-spacing:0;padding-inline:6px}
 .err{color:var(--blockfg);font-size:.88rem;margin:0}
+.propev{display:block;width:100%;text-align:left;font-family:inherit;font-size:.9rem;line-height:1.3;padding:5px 8px;border-radius:4px;background:transparent;color:var(--fg);border:1px dashed var(--gold);border-left:4px dashed var(--gold);cursor:pointer;overflow-wrap:anywhere}
+.propev .ch{display:block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--warn)}
+.propev small{display:block;font-size:.8em;color:var(--muted)}
+.aday .propev{font-size:1rem}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.plist h3{font-family:var(--display);font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 0}
+.prow{display:flex;gap:10px;align-items:baseline;justify-content:space-between;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--fg);font-family:inherit;font-size:.95rem}
+.prow:hover{border-color:var(--green)}
+.prow small{display:block;color:var(--muted);font-size:.84em;margin-top:2px}
+.pbadge{flex:none;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--muted)}
+.pbadge.new{border-color:var(--gold);color:var(--warn);background:var(--warnbg)}
+.pbadge.approved{border-color:var(--green);color:var(--green)}
+.pmeta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.95rem}
+.pmeta dt{color:var(--muted)}
+.pmeta dd{margin:0}
+.psum{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:6px;padding:10px 12px;font-size:.95rem;line-height:1.45;margin:0}
+.pnote{font-size:.84rem;color:var(--muted);margin:0}
 .cell{cursor:pointer}
 .cell .ev,.cell .slot{cursor:pointer}
 .dnum{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -329,6 +346,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <div class="nav">
       <div class="navbtns">
         <button class="btn primary" id="add" type="button">+ Add</button>
+        <button class="btn" id="proposeBtn" type="button" hidden><span class="dk">Propose a campaign</span><span class="ph">Propose</span></button>
         <button class="btn" id="historyBtn" type="button"><span class="dk">Recent changes</span><span class="ph">Changes</span></button>
         <button class="btn" id="today" type="button">Today</button>
       </div>
@@ -344,6 +362,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="kkbtn" type="button" id="kkBtn" aria-pressed="false">Needs IESD approval <span class="n" id="kkCount" hidden></span></button>
     <button class="pill" type="button" id="mineBtn" aria-pressed="false" hidden>Mine</button>
     <button class="pill alert" type="button" id="unreadBtn" hidden></button>
+    <button class="pill" type="button" id="propsBtn" hidden>Proposals</button>
     <button class="btn ftoggle" type="button" id="fToggle" aria-expanded="false" aria-controls="legend">Filters <span class="n" id="fCount" hidden></span></button>
     <input class="search" id="search" type="search" placeholder="Search titles, topics, owners" aria-label="Search the calendar" autocomplete="off">
   </div>
@@ -372,7 +391,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </div>
   <details class="help"><summary>How to use</summary>
   <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap Filters to narrow by audience or channel.</p>
-  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Have an idea? Click Propose a campaign; it shows as Proposed until it’s approved.</p>
   </details>
 
   <section class="overview" id="overview" aria-label="Coming up"></section>
@@ -482,6 +501,77 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <p class="chint" id="c-hint">Enter to send, Shift+Enter for a new line.</p>
    </section>
   </form>
+</div>
+
+<div class="shade" id="pformshade" hidden>
+  <form class="panel" id="pform" autocomplete="off">
+    <h2>Propose a campaign</h2>
+    <p class="lead">Send an idea to the eCommerce marketing team. It shows on the calendar as “Proposed” until it’s approved.</p>
+    <label>Title<input id="p-title" required maxlength="120" placeholder="What is it?"></label>
+    <div class="two">
+      <label>Request type
+        <select id="p-type">
+          <option>Email campaign</option>
+          <option>Webinar</option>
+          <option>LinkedIn / social post</option>
+          <option>Landing page</option>
+          <option>Newsletter feature</option>
+          <option>Sell sheet</option>
+          <option>Print request (meetings)</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Target date<input id="p-date" type="date" required></label>
+    </div>
+    <label>Audience<select id="p-aud"></select></label>
+    <label>Summary<textarea id="p-summary" required maxlength="2000" rows="5" placeholder="What’s the goal, the key message, and anything the team should know?"></textarea></label>
+    <p class="pnote" id="p-from"></p>
+    <div class="row">
+      <span class="spacer"></span>
+      <button class="btn" id="p-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="p-submit" type="submit">Send proposal</button>
+    </div>
+  </form>
+</div>
+
+<div class="shade" id="plistshade" hidden>
+  <div class="panel" role="dialog" aria-label="Campaign proposals">
+    <h2>Campaign proposals</h2>
+    <div class="plist" id="plist"></div>
+    <div class="row">
+      <button class="btn primary" id="pl-new" type="button">Propose a campaign</button>
+      <span class="spacer"></span>
+      <button class="btn" id="pl-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="shade" id="propshade" hidden>
+  <div class="panel withchat" role="dialog" aria-label="Campaign proposal">
+   <div class="pmain">
+    <h2 id="pd-title"></h2>
+    <dl class="pmeta" id="pd-meta"></dl>
+    <p class="psum" id="pd-summary"></p>
+    <p class="pnote" id="pd-note"></p>
+    <div class="row">
+      <button class="btn danger" id="pd-decline" type="button">Decline</button>
+      <button class="btn" id="pd-reopen" type="button" hidden>Reopen</button>
+      <button class="btn" id="pd-link" type="button">Copy link</button>
+      <span class="spacer"></span>
+      <button class="btn" id="pd-close" type="button">Close</button>
+      <button class="btn primary" id="pd-approve" type="button">Approve</button>
+    </div>
+   </div>
+   <section class="chat" aria-label="Comments">
+    <h3>Comments <span class="ccount" id="pc-count"></span></h3>
+    <div class="msgs" id="pc-list" aria-live="polite"></div>
+    <div class="compose" id="pc-compose">
+      <textarea id="pc-text" maxlength="1000" rows="2" placeholder="Write a comment"></textarea>
+      <button class="btn primary" id="pc-send" type="button">Send</button>
+    </div>
+    <p class="chint" id="pc-hint">Enter to send, Shift+Enter for a new line.</p>
+   </section>
+  </div>
 </div>
 
 <div class="shade" id="nameshade" hidden>
@@ -700,16 +790,16 @@ function render(){
     var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=key(d);
     var cls=["cell"]; if(d.getMonth()!==m)cls.push("out"); if(d.getDay()===0||d.getDay()===6)cls.push("wk");
     var blk=isBlackout(k), hol=isHoliday(k); if(blk)cls.push("blk"); else if(hol)cls.push("hol"); if(k===today)cls.push("today");
-    if((d.getDay()===0||d.getDay()===6)&&onDay(k).length)wkBusy=true;
-    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':hol?'<span class="tag hol">Holiday</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+'</div>';
+    if((d.getDay()===0||d.getDay()===6)&&(onDay(k).length||propsOnDay(k).length))wkBusy=true;
+    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':hol?'<span class="tag hol">Holiday</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+propsOnDay(k).map(propHtml).join("")+'</div>';
   }
   $("grid").innerHTML=h; $("grid").classList.toggle("slimwk",!wkBusy);
   var a="";
   for(var dd=1;dd<=last.getDate();dd++){
     var dt=new Date(y,m,dd), kk=key(dt), l=onDay(kk), wd=dt.getDay();
-    var ac="aday"+(isBlackout(kk)?" blk":isHoliday(kk)?" hol":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length?"":" empty");
+    var ac="aday"+(isBlackout(kk)?" blk":isHoliday(kk)?" hol":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length||propsOnDay(kk).length?"":" empty");
     a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d" role="button" tabindex="0" aria-label="Add something on '+nice(kk)+'">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small>'+(l.length||linkedinSlot(kk)?'<span class="plus">+ Add</span>':'')+'</div><div class="list">'+
-      (l.length||linkedinSlot(kk)?l.map(evHtml).join("")+linkedinSlot(kk):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
+      (l.length||linkedinSlot(kk)||propsOnDay(kk).length?l.map(evHtml).join("")+linkedinSlot(kk)+propsOnDay(kk).map(propHtml).join(""):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
   $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
   renderFilter(); renderOverview(); renderSearch();
@@ -742,12 +832,12 @@ function renderSearch(){
   box.innerHTML='<h3>'+l.length+' match'+(l.length===1?'':'es')+'<small>across all months, upcoming first</small></h3>'+(all.length?all.map(function(e){return wkRow(e,true);}).join(""):'<p class="wkempty">Nothing matches that search.</p>');
   box.hidden=false;
 }
-function jumpTo(id){var e=items[id];if(!e)return false;var d=parse(e.date);ym={y:d.getFullYear(),m:d.getMonth()};render();openEditor(id);return true;}
+function jumpTo(id){if(proposals[id]){openProposal(id);return true;}var e=items[id];if(!e)return false;var d=parse(e.date);ym={y:d.getFullYear(),m:d.getMonth()};render();openEditor(id);return true;}
 /* ---- shareable links: #2026-12 for a month, #item=ID for one item ---- */
-function setHash(){var n=new Date(), h=editingId?"item="+editingId:(ym.y===n.getFullYear()&&ym.m===n.getMonth())?"":ym.y+"-"+String(ym.m+1).padStart(2,"0");
+function setHash(){var n=new Date(), h=(propId||editingId)?"item="+(propId||editingId):(ym.y===n.getFullYear()&&ym.m===n.getMonth())?"":ym.y+"-"+String(ym.m+1).padStart(2,"0");
   try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search);}catch(e){}}
 function readHash(open){var h="",m;try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
-  if((m=/^item=(.+)$/.exec(h))){if(open&&items[m[1]]&&editingId!==m[1])jumpTo(m[1]);return;}
+  if((m=/^item=(.+)$/.exec(h))){if(open&&(items[m[1]]||proposals[m[1]])&&editingId!==m[1]&&propId!==m[1])jumpTo(m[1]);return;}
   if((m=/^(\d{4})-(\d{2})$/.exec(h))&&+m[2]>=1&&+m[2]<=12){ym={y:+m[1],m:+m[2]-1};if(open)render();}}
 window.addEventListener("hashchange",function(){readHash(true);});
 function renderFilter(){
@@ -891,10 +981,10 @@ function redo(){
   applyState(a.id,a.after,"redid a change: "+describe(a.before,a.after)); undoStack.push(a); toast("Redone");
 }
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape"){if(!$("codeshade").hidden)$("codeshade").hidden=true;else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("shade").hidden)closeEditor();else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
+  if(ev.key==="Escape"){if(!$("codeshade").hidden)$("codeshade").hidden=true;else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("pformshade").hidden)$("pformshade").hidden=true;else if(!$("propshade").hidden)closeProposal();else if(!$("plistshade").hidden)$("plistshade").hidden=true;else if(!$("shade").hidden)closeEditor();else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
   if(!(ev.ctrlKey||ev.metaKey))return;
   var t=ev.target, tag=(t&&t.tagName||"").toLowerCase();
-  if(tag==="input"||tag==="select"||tag==="textarea"||!$("shade").hidden||!$("nameshade").hidden||!$("codeshade").hidden)return;
+  if(tag==="input"||tag==="select"||tag==="textarea"||!$("shade").hidden||!$("nameshade").hidden||!$("codeshade").hidden||!$("pformshade").hidden||!$("propshade").hidden||!$("plistshade").hidden)return;
   var k=(ev.key||"").toLowerCase();
   if(k==="z"&&!ev.shiftKey){ev.preventDefault();undo();}
   else if((k==="z"&&ev.shiftKey)||k==="y"){ev.preventDefault();redo();}
@@ -1010,6 +1100,111 @@ $("historyBtn").onclick=function(){$("drawer").hidden=!$("drawer").hidden;if(!$(
 $("drawerClose").onclick=function(){$("drawer").hidden=true;};
 
 
+/* ---- campaign proposals: anyone proposes, approvers turn them into calendar items ---- */
+var proposals={}, propsOn=false, propId=null, approvers=["dillon","caroline"];
+function chatCtx(){return propId?{id:propId,p:"pc"}:{id:editingId,p:"c"};}
+function isApprover(){return !!myName&&approvers.indexOf(norm(myName))>-1;}
+function audLabel(k){return (AUD[k]||{}).label||k||"";}
+function propList(){return Object.keys(proposals).map(function(k){return proposals[k];});}
+function propsOnDay(k){
+  if(!propsOn||kkOnly||mineOnly)return [];
+  return propList().filter(function(p){
+    if(p.status!=="new"||p.target_date!==k)return false;
+    if(filter.length&&filter.indexOf(p.aud)<0)return false;
+    if(query&&[p.title,p.summary,p.requestor,p.req_type].every(function(x){return norm(x).indexOf(query)<0;}))return false;
+    return true;});
+}
+function propHtml(p){var cn=cCount(p.id);
+  return '<button type="button" class="propev" data-open="'+esc(p.id)+'"><span class="ch">Proposed \u00b7 '+esc(p.req_type)+'</span>'+esc(p.title)+
+    '<small>'+esc(audLabel(p.aud))+' \u00b7 from '+esc(p.requestor)+(cn?' \u00b7 '+cn+' comment'+(cn>1?'s':''):'')+'</small></button>';}
+function renderProps(){
+  $("proposeBtn").hidden=!propsOn; var nw=propList().filter(function(p){return p.status==="new";}).length;
+  $("propsBtn").hidden=!propsOn; $("propsBtn").textContent="Proposals"+(nw?" ("+nw+" new)":""); $("propsBtn").classList.toggle("alert",nw>0);
+  var box=$("plist"); box.innerHTML="";
+  var all=propList().sort(function(a,b){return a.at<b.at?1:-1;});
+  if(!all.length){var e0=document.createElement("p");e0.className="wkempty";e0.textContent="No proposals yet.";box.appendChild(e0);}
+  [["new","Waiting for a decision"],["approved","Approved"],["declined","Declined"]].forEach(function(g){
+    var l=all.filter(function(p){return p.status===g[0];}); if(!l.length)return;
+    var h=document.createElement("h3");h.textContent=g[1];box.appendChild(h);
+    l.forEach(function(p){
+      var b=document.createElement("button");b.type="button";b.className="prow";b.setAttribute("data-open",p.id);
+      var t=document.createElement("span");t.textContent=p.title;var sm=document.createElement("small");
+      sm.textContent=[p.req_type,audLabel(p.aud),p.target_date?nice(p.target_date):"",("from "+p.requestor)].filter(Boolean).join(" \u00b7 ");t.appendChild(sm);
+      var bd=document.createElement("span");bd.className="pbadge "+p.status;bd.textContent=p.status==="new"?"New":p.status==="approved"?"Approved":"Declined";
+      b.appendChild(t);b.appendChild(bd);box.appendChild(b);});
+  });
+  if(propId)renderProposal();
+}
+function renderProposal(){
+  var p=proposals[propId]; if(!p){closeProposal();return;}
+  $("pd-title").textContent=p.title;
+  var dl=$("pd-meta"); dl.innerHTML="";
+  [["Status",p.status==="new"?"Waiting for a decision":p.status==="approved"?"Approved"+(p.decided_by?" by "+p.decided_by:""):"Declined"+(p.decided_by?" by "+p.decided_by:"")],
+   ["Request type",p.req_type],["Audience",audLabel(p.aud)],["Target date",p.target_date?nice(p.target_date)+" "+parse(p.target_date).getFullYear():"Not set"],["Requested by",p.requestor]]
+   .forEach(function(r){var dt=document.createElement("dt");dt.textContent=r[0];var dd=document.createElement("dd");dd.textContent=r[1];dl.appendChild(dt);dl.appendChild(dd);});
+  $("pd-summary").textContent=p.summary||"";
+  var can=isApprover(), isNew=p.status==="new";
+  $("pd-approve").hidden=!isNew; $("pd-decline").hidden=!isNew; $("pd-reopen").hidden=p.status!=="declined";
+  $("pd-approve").disabled=$("pd-decline").disabled=$("pd-reopen").disabled=!can;
+  $("pd-note").textContent=p.status==="approved"?"This is on the calendar now"+(p.send_id&&items[p.send_id]?" on "+nice(items[p.send_id].date)+".":"."):
+    can?(isNew?"Approving adds it to the calendar on the target date. You can move or edit it there afterwards.":""):"Proposals are approved by "+approvers.map(function(a){return a.charAt(0).toUpperCase()+a.slice(1);}).join(" or ")+".";
+  renderChat();
+}
+function openProposal(id){if(!proposals[id])return;if(!$("shade").hidden){$("shade").hidden=true;editingId=null;}
+  $("plistshade").hidden=true;propId=id;$("pc-text").value="";renderProposal();markSeen(id);setHash();$("propshade").hidden=false;}
+function closeProposal(){$("propshade").hidden=true;propId=null;setHash();}
+function decide(st){
+  var id=propId; if(!id)return;
+  if(!myName){askName(function(){renderProposal();decide(st);});return;}
+  if(!isApprover()){toast("Only approvers can do that.");return;}
+  if(locked&&!teamCode){askCode(function(){decide(st);});return;}
+  sb.rpc("decide_proposal",{p_id:id,p_status:st,p_who:myName,p_code:teamCode}).then(function(r){
+    if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Try again.");}else toast(/not_approver/.test(r.error.message||"")?"Only approvers can do that.":"That didn’t save. Try again.");return;}
+    proposals[id]=r.data; render(); renderProps();
+    toast(st==="approved"?"Approved. It’s on the calendar"+(r.data.target_date?" on "+nice(r.data.target_date):"")+".":st==="declined"?"Declined":"Reopened");
+    if(st==="approved"){loadChanges();load();}
+  });
+}
+function openPropose(){
+  if(!myName){askName(openPropose);return;}
+  $("plistshade").hidden=true;
+  if(!$("p-aud").options.length){[].forEach.call($("f-aud").options,function(o){if(["event","blackout","holiday"].indexOf(o.value)<0)$("p-aud").appendChild(o.cloneNode(true));});}
+  $("p-title").value="";$("p-summary").value="";$("p-date").value="";$("p-aud").value="mpart";$("p-type").selectedIndex=0;
+  $("p-from").textContent="Sending as "+myName+". The team gets an email about it.";
+  $("pformshade").hidden=false;$("p-title").focus();
+}
+function initProps(){
+  $("proposeBtn").onclick=openPropose; $("pl-new").onclick=openPropose;
+  $("propsBtn").onclick=function(){renderProps();$("plistshade").hidden=false;};
+  $("pl-close").onclick=function(){$("plistshade").hidden=true;};
+  $("p-cancel").onclick=function(){$("pformshade").hidden=true;};
+  $("pd-close").onclick=closeProposal;
+  $("pd-approve").onclick=function(){decide("approved");}; $("pd-decline").onclick=function(){decide("declined");}; $("pd-reopen").onclick=function(){decide("new");};
+  $("pd-link").onclick=function(){var u=location.origin+location.pathname+"#item="+propId;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast("Link copied. Paste it to a teammate.");},function(){toast(u);});else toast(u);};
+  ["pformshade","plistshade","propshade"].forEach(function(i){$(i).addEventListener("mousedown",function(ev){if(ev.target===$(i)){if(i==="propshade")closeProposal();else $(i).hidden=true;}});});
+  $("pform").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var b={p_title:$("p-title").value.trim(),p_type:$("p-type").value,p_who:myName,p_summary:$("p-summary").value.trim(),p_aud:$("p-aud").value,p_aud_label:audLabel($("p-aud").value),p_date:$("p-date").value,p_code:teamCode};
+    if(!b.p_title||!b.p_summary||!b.p_date)return;
+    if(locked&&!teamCode){askCode(function(){$("p-submit").click();});return;}
+    b.p_code=teamCode; $("p-submit").disabled=true;
+    sb.rpc("add_proposal",b).then(function(r){
+      $("p-submit").disabled=false;
+      if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Send it again.");}else toast("That proposal didn’t send. Try again.");return;}
+      proposals[r.data.id]=r.data; $("pformshade").hidden=true; render(); renderProps(); loadChanges();
+      toast("Proposal sent. It shows as Proposed on "+nice(r.data.target_date)+".");
+    });
+  });
+}
+async function loadProposals(){
+  var r=await sb.from("proposals").select("*").order("at",{ascending:false});
+  if(r.error){propsOn=false;renderProps();return;}
+  propsOn=true; var m={}; r.data.forEach(function(p){m[p.id]=p;}); proposals=m;
+  sb.rpc("calendar_approvers").then(function(a){if(!a.error&&a.data)approvers=String(a.data).split(",").map(norm).filter(Boolean);renderProps();});
+  render(); renderProps(); readHash(true);
+}
+
 /* ---- comments (chat thread on each item) ---- */
 var comments={}, commentsOn=null;
 function cCount(id){return (comments[id]||[]).length;}
@@ -1017,22 +1212,23 @@ function cCount(id){return (comments[id]||[]).length;}
 var seen={}, seen0=""; try{seen=JSON.parse(localStorage.getItem("send-cal-seen")||"{}")||{};seen0=localStorage.getItem("send-cal-seen0")||"";}catch(e){seen={};}
 if(!seen0){seen0=new Date().toISOString();try{localStorage.setItem("send-cal-seen0",seen0);}catch(e){}}
 function isUnread(id){var l=comments[id]||[], since=new Date(seen[id]||seen0).getTime();return l.some(function(c){return norm(c.who)!==norm(myName)&&new Date(c.at).getTime()>since;});}
-function unreadIds(){return Object.keys(comments).filter(function(id){return items[id]&&isUnread(id);}).sort(function(a,b){return items[a].date<items[b].date?-1:1;});}
+function whenOf(id){return items[id]?items[id].date:(proposals[id]&&proposals[id].target_date)||"";}
+function unreadIds(){return Object.keys(comments).filter(function(id){return (items[id]||proposals[id])&&isUnread(id);}).sort(function(a,b){return whenOf(a)<whenOf(b)?-1:1;});}
 function seenNow(id){var t=Date.now();(comments[id]||[]).forEach(function(c){t=Math.max(t,new Date(c.at).getTime());});seen[id]=new Date(t).toISOString();try{localStorage.setItem("send-cal-seen",JSON.stringify(seen));}catch(e){}}
 function markSeen(id){if(!isUnread(id))return;seenNow(id);render();}
 function addComment(c){var l=comments[c.send_id]=comments[c.send_id]||[];if(l.some(function(x){return x.id===c.id;}))return;
   l.push(c);l.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});
-  if(editingId===c.send_id)seenNow(c.send_id);
-  render();if(editingId===c.send_id)renderChat(true);}
+  if(chatCtx().id===c.send_id)seenNow(c.send_id);
+  render();if(chatCtx().id===c.send_id)renderChat(true);}
 function cTime(iso){var d=new Date(iso);return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
 function cDay(iso){var d=new Date(iso),t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
   if(d.toDateString()===t.toDateString())return "Today";if(d.toDateString()===y.toDateString())return "Yesterday";
   return d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"});}
 function renderChat(scroll){
-  var box=$("c-list"); if(!box)return; box.innerHTML="";
-  var id=editingId, l=id?(comments[id]||[]):[];
-  $("c-count").textContent=l.length?"("+l.length+")":"";
-  $("c-compose").hidden=$("c-hint").hidden=commentsOn===false; $("c-send").disabled=commentsOn===false;
+  var x=chatCtx(), box=$(x.p+"-list"); if(!box)return; box.innerHTML="";
+  var id=x.id, l=id?(comments[id]||[]):[];
+  $(x.p+"-count").textContent=l.length?"("+l.length+")":"";
+  $(x.p+"-compose").hidden=$(x.p+"-hint").hidden=commentsOn===false; $(x.p+"-send").disabled=commentsOn===false;
   if(commentsOn===false){var p0=document.createElement("p");p0.className="cempty";p0.textContent="Comments aren’t switched on yet. They need a one-time database update (see SETUP.md).";box.appendChild(p0);return;}
   if(!l.length){var p=document.createElement("p");p.className="cempty";p.textContent="No comments yet. Ask a question, flag a change, or drop a link for the team.";box.appendChild(p);return;}
   var lastDay="";
@@ -1047,19 +1243,19 @@ function renderChat(scroll){
   if(scroll){var last=box.lastElementChild;if(last&&last.scrollIntoView&&window.matchMedia("(max-width:700px)").matches)last.scrollIntoView({block:"nearest"});}
 }
 function postComment(){
-  var t=$("c-text").value.trim(), id=editingId; if(!t||!id||!sb||commentsOn===false)return;
+  var x=chatCtx(), t=$(x.p+"-text").value.trim(), id=x.id; if(!t||!id||!sb||commentsOn===false)return;
   if(!myName){askName(postComment);return;}
   if(locked&&!teamCode){askCode(postComment);return;}
-  $("c-send").disabled=true;
+  $(x.p+"-send").disabled=true;
   sb.rpc("add_comment",{p_send_id:id,p_who:myName,p_body:t,p_code:teamCode}).then(function(r){
-    $("c-send").disabled=false;
+    $(x.p+"-send").disabled=false;
     if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Send it again.");}else toast("That comment didn’t post. Try again.");return;}
-    if($("c-text").value.trim()===t)$("c-text").value="";
-    addComment(r.data); $("c-text").focus();
+    if($(x.p+"-text").value.trim()===t)$(x.p+"-text").value="";
+    addComment(r.data); $(x.p+"-text").focus();
   });
 }
-$("c-send").onclick=postComment;
-$("c-text").addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();postComment();}});
+$("c-send").onclick=postComment; $("pc-send").onclick=postComment;
+["c-text","pc-text"].forEach(function(i){$(i).addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();postComment();}});});
 async function loadComments(){
   var r=await sb.from("comments").select("*").order("at",{ascending:true});
   if(r.error){commentsOn=false;renderChat();return;}
@@ -1084,11 +1280,11 @@ async function load(){
   var next={}; r.data.forEach(function(row){next[row.id]=rowToItem(row);}); items=next; render();
   setStatus("Up to date",true);
 }
-initDoc(); readHash(false); showWho(); render();
+initDoc(); initProps(); readHash(false); showWho(); render();
 (async function(){
   if(!window.supabase){setStatus("Couldn’t connect. Check your internet and reload.",false);return;}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  await load(); loadChanges(); loadComments(); readHash(true);
+  await load(); loadChanges(); loadComments(); loadProposals(); readHash(true);
   sb.rpc("calendar_locked").then(function(r){locked=!r.error&&r.data===true;});
   var td=document.querySelector(window.matchMedia("(max-width:700px)").matches?'.aday.today':'.cell.today');if(td){var bx=td.getBoundingClientRect();if(bx.top<0||bx.bottom>window.innerHeight)td.scrollIntoView({block:"center"});}
   sb.channel("sends-live")
@@ -1102,8 +1298,12 @@ initDoc(); readHash(false); showWho(); render();
       changes.unshift(p.new); if(changes.length>50)changes.pop(); if(!$("drawer").hidden)renderChanges();
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"comments"},function(p){addComment(p.new);})
+    .on("postgres_changes",{event:"*",schema:"public",table:"proposals"},function(p){
+      if(p.eventType==="DELETE"){delete proposals[p.old.id];}else{proposals[p.new.id]=p.new;}
+      render(); renderProps();
+    })
     .subscribe();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){load();loadChanges();loadComments();}});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){load();loadChanges();loadComments();loadProposals();}});
   setInterval(function(){if(!$("drawer").hidden)renderChanges();},60000);
 })();
 

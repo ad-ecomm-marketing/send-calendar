@@ -228,3 +228,173 @@ create trigger comments_notify after insert on public.comments
   for each row execute function public.notify_comment();
 commit;
 ```
+
+## D. Campaign proposals
+
+Adds the "Propose a campaign" form, the Proposals list, and approve/decline.
+Anyone can propose. Only the names in the `approvers` setting can approve or decline
+(this is matched on the name people use on the calendar, so it is a courtesy lock, not a security lock).
+New proposals email the same people as comments do, through the notifier in step C.
+
+```sql
+begin;
+
+create table if not exists public.proposals (
+  id text primary key,
+  title text not null,
+  req_type text not null default 'Email campaign',
+  requestor text not null default 'Someone',
+  summary text not null default '',
+  aud text not null default 'mpart',
+  aud_label text not null default '',
+  target_date date,
+  status text not null default 'new',
+  decided_by text,
+  decided_at timestamptz,
+  send_id text,
+  at timestamptz not null default now()
+);
+alter table public.proposals enable row level security;
+drop policy if exists "Anyone can read proposals" on public.proposals;
+create policy "Anyone can read proposals" on public.proposals for select to anon, authenticated using (true);
+grant select on public.proposals to anon, authenticated;
+do $$ begin
+  alter publication supabase_realtime add table public.proposals;
+exception when duplicate_object then null; end $$;
+
+insert into public.calendar_settings (key, value) values ('approvers', 'Dillon, Caroline')
+  on conflict (key) do nothing;
+
+create or replace function public.calendar_approvers() returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select value from calendar_settings where key = 'approvers'), '');
+$$;
+
+create or replace function public.add_proposal(
+  p_title text, p_type text, p_who text, p_summary text, p_aud text, p_date text,
+  p_aud_label text default '', p_code text default ''
+) returns public.proposals
+language plpgsql security definer set search_path = public as $$
+declare r public.proposals;
+begin
+  if not code_ok(p_code) then raise exception 'bad_code'; end if;
+  if coalesce(trim(p_title), '') = '' then raise exception 'missing title'; end if;
+  insert into proposals (id, title, req_type, requestor, summary, aud, aud_label, target_date)
+  values ('pr' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 14), left(trim(p_title), 120),
+    left(coalesce(nullif(trim(p_type), ''), 'Other'), 60), left(coalesce(nullif(trim(p_who), ''), 'Someone'), 40),
+    left(coalesce(p_summary, ''), 2000), coalesce(nullif(p_aud, ''), 'mpart'), left(coalesce(p_aud_label, ''), 60),
+    nullif(p_date, '')::date)
+  returning * into r;
+  insert into changes (at, who, detail) values (now(), r.requestor, 'proposed a campaign: “' || r.title || '”');
+  return r;
+end $$;
+
+create or replace function public.decide_proposal(
+  p_id text, p_status text, p_who text, p_code text default ''
+) returns public.proposals
+language plpgsql security definer set search_path = public as $$
+declare r public.proposals; ok boolean; sid text; ch text;
+begin
+  if not code_ok(p_code) then raise exception 'bad_code'; end if;
+  select exists (
+    select 1 from unnest(string_to_array(calendar_approvers(), ',')) a where lower(trim(a)) = lower(trim(coalesce(p_who, ''))) and trim(a) <> ''
+  ) into ok;
+  if not ok then raise exception 'not_approver'; end if;
+  if p_status not in ('new', 'approved', 'declined') then raise exception 'bad status'; end if;
+  select * into r from proposals where id = p_id for update;
+  if not found then raise exception 'unknown proposal'; end if;
+  if r.status = 'approved' then return r; end if;  -- already on the calendar; edit or delete it there
+  if p_status = 'approved' then
+    if r.target_date is null then raise exception 'needs_date'; end if;
+    sid := 'n' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 14);
+    ch := case when r.req_type ilike '%webinar%' then 'webinar' when r.req_type ilike '%linkedin%' then 'linkedin'
+               when r.req_type ilike '%landing%' then 'web' when r.req_type ilike '%email%' or r.req_type ilike '%newsletter%' then 'email'
+               else 'other' end;
+    insert into sends (id, "date", aud, title, note, sort, status, channel, divisions, kk_status, owner, updated_at, updated_by)
+    values (sid, r.target_date, r.aud, r.title, left(r.summary, 4000), 0, 'planned', ch, 'all', '', r.requestor, now(), left(p_who, 40));
+    update proposals set status = 'approved', decided_by = left(p_who, 40), decided_at = now(), send_id = sid where id = p_id returning * into r;
+    insert into changes (at, who, detail) values (now(), left(p_who, 40), 'approved the proposal “' || r.title || '” and added it on ' || to_char(r.target_date, 'Dy Mon FMDD'));
+  else
+    update proposals set status = p_status, decided_by = case when p_status = 'new' then null else left(p_who, 40) end,
+      decided_at = case when p_status = 'new' then null else now() end where id = p_id returning * into r;
+    insert into changes (at, who, detail) values (now(), left(p_who, 40),
+      case when p_status = 'declined' then 'declined' else 'reopened' end || ' the proposal “' || r.title || '”');
+  end if;
+  return r;
+end $$;
+
+-- Comments also work on proposals
+create or replace function public.add_comment(
+  p_send_id text, p_who text, p_body text, p_code text default ''
+) returns public.comments
+language plpgsql security definer set search_path = public as $$
+declare c public.comments; t text; b text;
+begin
+  if not code_ok(p_code) then raise exception 'bad_code'; end if;
+  b := left(trim(coalesce(p_body, '')), 1000);
+  if b = '' then raise exception 'empty comment'; end if;
+  select title into t from sends where id = p_send_id;
+  if t is null then select title into t from proposals where id = p_send_id; end if;
+  if t is null then raise exception 'unknown item'; end if;
+  insert into comments (send_id, who, body) values (p_send_id, left(coalesce(nullif(trim(p_who), ''), 'Someone'), 40), b) returning * into c;
+  insert into changes (at, who, detail) values (now(), c.who,
+    'commented on “' || t || '”: ' || case when char_length(b) > 120 then left(b, 120) || '…' else b end);
+  return c;
+end $$;
+
+create or replace function public.notify_comment() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u text; t text; d date;
+begin
+  select decrypted_secret into u from vault.decrypted_secrets where name = 'notify_webhook_url' limit 1;
+  if coalesce(u, '') = '' then return new; end if;
+  select title, "date" into t, d from sends where id = new.send_id;
+  if t is null then select title, target_date into t, d from proposals where id = new.send_id; end if;
+  perform net.http_post(
+    url := u,
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    body := jsonb_build_object('who', new.who, 'body', new.body, 'title', coalesce(t, 'a calendar item'),
+      'date', coalesce(to_char(d, 'Dy Mon FMDD'), ''), 'send_id', new.send_id),
+    timeout_milliseconds := 20000
+  );
+  return new;
+exception when others then
+  return new;
+end $$;
+
+create or replace function public.notify_proposal() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u text;
+begin
+  select decrypted_secret into u from vault.decrypted_secrets where name = 'notify_webhook_url' limit 1;
+  if coalesce(u, '') = '' then return new; end if;
+  perform net.http_post(
+    url := u,
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    body := jsonb_build_object('kind', 'proposal', 'who', new.requestor, 'title', new.title, 'body', new.summary,
+      'req_type', new.req_type, 'audience', coalesce(nullif(new.aud_label, ''), new.aud),
+      'date', coalesce(to_char(new.target_date, 'Dy Mon FMDD, YYYY'), ''), 'send_id', new.id),
+    timeout_milliseconds := 20000
+  );
+  return new;
+exception when others then
+  return new;  -- a notification problem must never block the proposal itself
+end $$;
+
+drop trigger if exists proposals_notify on public.proposals;
+create trigger proposals_notify after insert on public.proposals
+  for each row execute function public.notify_proposal();
+
+grant execute on function public.calendar_approvers(),
+  public.add_proposal(text, text, text, text, text, text, text, text),
+  public.decide_proposal(text, text, text, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
+commit;
+```
+
+To change who can approve, run this with the new names:
+
+```sql
+update public.calendar_settings set value = 'Dillon, Caroline' where key = 'approvers';
+```

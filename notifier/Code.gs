@@ -17,7 +17,7 @@ function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const who = String(d.who || 'Someone').slice(0, 40);
-    const body = String(d.body || '').slice(0, 1000);
+    const body = String(d.body || '').slice(0, 2000);
     const title = String(d.title || 'a calendar item').slice(0, 120);
     const when = d.date ? ' (' + String(d.date).slice(0, 20) + ')' : '';
     const id = String(d.send_id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
@@ -39,11 +39,18 @@ function doPost(e) {
     }).map(function (r) { return r.email; });
     if (!to.length) return out('skipped: nobody to notify');
 
+    const link = CALENDAR_URL + (id ? '#item=' + id : '');
+    const isProposal = d.kind === 'proposal';
     MailApp.sendEmail({
       to: to.join(','),
-      subject: who + ' commented on ' + title,
-      body: who + ' commented on "' + title + '"' + when + ':\n\n' + body +
-        '\n\nOpen it: ' + CALENDAR_URL + (id ? '#item=' + id : ''),
+      subject: isProposal ? who + ' proposed a campaign: ' + title : who + ' commented on ' + title,
+      body: isProposal
+        ? who + ' proposed a campaign: "' + title + '"\n\n' +
+          'Request type: ' + String(d.req_type || '').slice(0, 60) + '\n' +
+          'Audience: ' + String(d.audience || '').slice(0, 60) + '\n' +
+          'Target date: ' + (d.date ? String(d.date).slice(0, 30) : 'Not set') + '\n\n' +
+          body + '\n\nReview it: ' + link
+        : who + ' commented on "' + title + '"' + when + ':\n\n' + body + '\n\nOpen it: ' + link,
       name: 'eCommerce Send Calendar'
     });
     props.setProperties({ day: today, count: String(used + 1) });
