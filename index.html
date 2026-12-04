@@ -346,7 +346,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <div class="nav">
       <div class="navbtns">
         <button class="btn primary" id="add" type="button">+ Add</button>
-        <button class="btn" id="proposeBtn" type="button" hidden><span class="dk">Propose a campaign</span><span class="ph">Propose</span></button>
+        <button class="btn" id="proposeBtn" type="button" hidden><span class="dk">Propose a communication</span><span class="ph">Propose</span></button>
         <button class="btn" id="historyBtn" type="button"><span class="dk">Recent changes</span><span class="ph">Changes</span></button>
         <button class="btn" id="today" type="button">Today</button>
       </div>
@@ -391,7 +391,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </div>
   <details class="help"><summary>How to use</summary>
   <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap Filters to narrow by audience or channel.</p>
-  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Have an idea? Click Propose a campaign; it shows as Proposed until it’s approved.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Have an idea? Click Propose a communication; it shows as Proposed until it’s approved.</p>
   </details>
 
   <section class="overview" id="overview" aria-label="Coming up"></section>
@@ -505,13 +505,13 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 
 <div class="shade" id="pformshade" hidden>
   <form class="panel" id="pform" autocomplete="off">
-    <h2>Propose a campaign</h2>
+    <h2>Propose a communication</h2>
     <p class="lead">Send an idea to the eCommerce marketing team. It shows on the calendar as “Proposed” until it’s approved.</p>
     <label>Title<input id="p-title" required maxlength="120" placeholder="What is it?"></label>
     <div class="two">
       <label>Request type
         <select id="p-type">
-          <option>Email campaign</option>
+          <option>Email</option>
           <option>Webinar</option>
           <option>LinkedIn / social post</option>
           <option>Landing page</option>
@@ -535,11 +535,11 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 </div>
 
 <div class="shade" id="plistshade" hidden>
-  <div class="panel" role="dialog" aria-label="Campaign proposals">
-    <h2>Campaign proposals</h2>
+  <div class="panel" role="dialog" aria-label="Communication proposals">
+    <h2>Proposed communications</h2>
     <div class="plist" id="plist"></div>
     <div class="row">
-      <button class="btn primary" id="pl-new" type="button">Propose a campaign</button>
+      <button class="btn primary" id="pl-new" type="button">Propose a communication</button>
       <span class="spacer"></span>
       <button class="btn" id="pl-close" type="button">Close</button>
     </div>
@@ -547,7 +547,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 </div>
 
 <div class="shade" id="propshade" hidden>
-  <div class="panel withchat" role="dialog" aria-label="Campaign proposal">
+  <div class="panel withchat" role="dialog" aria-label="Proposed communication">
    <div class="pmain">
     <h2 id="pd-title"></h2>
     <dl class="pmeta" id="pd-meta"></dl>
@@ -1100,7 +1100,7 @@ $("historyBtn").onclick=function(){$("drawer").hidden=!$("drawer").hidden;if(!$(
 $("drawerClose").onclick=function(){$("drawer").hidden=true;};
 
 
-/* ---- campaign proposals: anyone proposes, approvers turn them into calendar items ---- */
+/* ---- proposed communications: anyone proposes, approvers turn them into calendar items ---- */
 var proposals={}, propsOn=false, propId=null, approvers=["dillon","caroline"];
 function chatCtx(){return propId?{id:propId,p:"pc"}:{id:editingId,p:"c"};}
 function isApprover(){return !!myName&&approvers.indexOf(norm(myName))>-1;}

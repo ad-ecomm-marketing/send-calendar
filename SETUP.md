@@ -229,9 +229,9 @@ create trigger comments_notify after insert on public.comments
 commit;
 ```
 
-## D. Campaign proposals
+## D. Proposed communications
 
-Adds the "Propose a campaign" form, the Proposals list, and approve/decline.
+Adds the "Propose a communication" form, the Proposals list, and approve/decline.
 Anyone can propose. Only the names in the `approvers` setting can approve or decline
 (this is matched on the name people use on the calendar, so it is a courtesy lock, not a security lock).
 New proposals email the same people as comments do, through the notifier in step C.
@@ -242,7 +242,7 @@ begin;
 create table if not exists public.proposals (
   id text primary key,
   title text not null,
-  req_type text not null default 'Email campaign',
+  req_type text not null default 'Email',
   requestor text not null default 'Someone',
   summary text not null default '',
   aud text not null default 'mpart',
@@ -285,7 +285,7 @@ begin
     left(coalesce(p_summary, ''), 2000), coalesce(nullif(p_aud, ''), 'mpart'), left(coalesce(p_aud_label, ''), 60),
     nullif(p_date, '')::date)
   returning * into r;
-  insert into changes (at, who, detail) values (now(), r.requestor, 'proposed a campaign: “' || r.title || '”');
+  insert into changes (at, who, detail) values (now(), r.requestor, 'proposed a communication: “' || r.title || '”');
   return r;
 end $$;
 
