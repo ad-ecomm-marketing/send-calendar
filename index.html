@@ -286,6 +286,9 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 .pmeta dd{margin:0}
 .psum{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:6px;padding:10px 12px;font-size:.95rem;line-height:1.45;margin:0}
 .pnote{font-size:.84rem;color:var(--muted);margin:0}
+#pform{width:min(580px,100%)}
+.reqnote{margin:0;font-size:.92rem;line-height:1.45;background:var(--warnbg);border-left:4px solid var(--gold);border-radius:6px;padding:10px 12px;color:var(--fg)}
+.reqnote a{color:var(--green);text-decoration:underline}
 .cell{cursor:pointer}
 .cell .ev,.cell .slot{cursor:pointer}
 .dnum{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -346,7 +349,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <div class="nav">
       <div class="navbtns">
         <button class="btn primary" id="add" type="button">+ Add</button>
-        <button class="btn" id="proposeBtn" type="button" hidden><span class="dk">Propose a communication</span><span class="ph">Propose</span></button>
+        <button class="btn" id="proposeBtn" type="button" hidden><span class="dk">Make a request</span><span class="ph">Request</span></button>
         <button class="btn" id="historyBtn" type="button"><span class="dk">Recent changes</span><span class="ph">Changes</span></button>
         <button class="btn" id="today" type="button">Today</button>
       </div>
@@ -362,7 +365,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="kkbtn" type="button" id="kkBtn" aria-pressed="false">Needs IESD approval <span class="n" id="kkCount" hidden></span></button>
     <button class="pill" type="button" id="mineBtn" aria-pressed="false" hidden>Mine</button>
     <button class="pill alert" type="button" id="unreadBtn" hidden></button>
-    <button class="pill" type="button" id="propsBtn" hidden>Proposals</button>
+    <button class="pill" type="button" id="propsBtn" hidden>Requests</button>
     <button class="btn ftoggle" type="button" id="fToggle" aria-expanded="false" aria-controls="legend">Filters <span class="n" id="fCount" hidden></span></button>
     <input class="search" id="search" type="search" placeholder="Search titles, topics, owners" aria-label="Search the calendar" autocomplete="off">
   </div>
@@ -391,7 +394,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </div>
   <details class="help"><summary>How to use</summary>
   <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap Filters to narrow by audience or channel.</p>
-  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Have an idea? Click Propose a communication; it shows as Proposed until it’s approved.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Want something sent? Click Make a request; it shows as Proposed until it’s reviewed.</p>
   </details>
 
   <section class="overview" id="overview" aria-label="Coming up"></section>
@@ -505,8 +508,9 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 
 <div class="shade" id="pformshade" hidden>
   <form class="panel" id="pform" autocomplete="off">
-    <h2>Propose a communication</h2>
-    <p class="lead">Send an idea to the eCommerce marketing team. It shows on the calendar as “Proposed” until it’s approved.</p>
+    <h2>Make a request</h2>
+    <p class="lead">Have something you’d like eCommerce Marketing to send, post, or include in an upcoming communication? Fill out the form below. Your request will be added to the calendar as “Proposed” and reviewed by Dillon and Caroline.</p>
+    <p class="reqnote"><strong>Need more than one communication? That’s a campaign.</strong> <strong>If your request needs several dedicated communications (for example, the AD Master Taxonomy Upgrade, which had its own series of emails), please <a href="mailto:ddixon@adhq.com,cernst@adhq.com?subject=Campaign%20request">email Dillon and Caroline</a> with your requirements and set up a short kickoff meeting instead of using this form. After the meeting, we will work to get your communications scheduled in the appropriate slots.</strong></p>
     <label>Title<input id="p-title" required maxlength="120" placeholder="What is it?"></label>
     <div class="two">
       <label>Request type
@@ -529,17 +533,17 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <div class="row">
       <span class="spacer"></span>
       <button class="btn" id="p-cancel" type="button">Cancel</button>
-      <button class="btn primary" id="p-submit" type="submit">Send proposal</button>
+      <button class="btn primary" id="p-submit" type="submit">Send request</button>
     </div>
   </form>
 </div>
 
 <div class="shade" id="plistshade" hidden>
-  <div class="panel" role="dialog" aria-label="Communication proposals">
-    <h2>Proposed communications</h2>
+  <div class="panel" role="dialog" aria-label="Requests">
+    <h2>Requests</h2>
     <div class="plist" id="plist"></div>
     <div class="row">
-      <button class="btn primary" id="pl-new" type="button">Propose a communication</button>
+      <button class="btn primary" id="pl-new" type="button">Make a request</button>
       <span class="spacer"></span>
       <button class="btn" id="pl-close" type="button">Close</button>
     </div>
@@ -547,7 +551,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 </div>
 
 <div class="shade" id="propshade" hidden>
-  <div class="panel withchat" role="dialog" aria-label="Proposed communication">
+  <div class="panel withchat" role="dialog" aria-label="Request">
    <div class="pmain">
     <h2 id="pd-title"></h2>
     <dl class="pmeta" id="pd-meta"></dl>
@@ -1119,10 +1123,10 @@ function propHtml(p){var cn=cCount(p.id);
     '<small>'+esc(audLabel(p.aud))+' \u00b7 from '+esc(p.requestor)+(cn?' \u00b7 '+cn+' comment'+(cn>1?'s':''):'')+'</small></button>';}
 function renderProps(){
   $("proposeBtn").hidden=!propsOn; var nw=propList().filter(function(p){return p.status==="new";}).length;
-  $("propsBtn").hidden=!propsOn; $("propsBtn").textContent="Proposals"+(nw?" ("+nw+" new)":""); $("propsBtn").classList.toggle("alert",nw>0);
+  $("propsBtn").hidden=!propsOn; $("propsBtn").textContent="Requests"+(nw?" ("+nw+" new)":""); $("propsBtn").classList.toggle("alert",nw>0);
   var box=$("plist"); box.innerHTML="";
   var all=propList().sort(function(a,b){return a.at<b.at?1:-1;});
-  if(!all.length){var e0=document.createElement("p");e0.className="wkempty";e0.textContent="No proposals yet.";box.appendChild(e0);}
+  if(!all.length){var e0=document.createElement("p");e0.className="wkempty";e0.textContent="No requests yet.";box.appendChild(e0);}
   [["new","Waiting for a decision"],["approved","Approved"],["declined","Declined"]].forEach(function(g){
     var l=all.filter(function(p){return p.status===g[0];}); if(!l.length)return;
     var h=document.createElement("h3");h.textContent=g[1];box.appendChild(h);
@@ -1147,7 +1151,7 @@ function renderProposal(){
   $("pd-approve").hidden=!isNew; $("pd-decline").hidden=!isNew; $("pd-reopen").hidden=p.status!=="declined";
   $("pd-approve").disabled=$("pd-decline").disabled=$("pd-reopen").disabled=!can;
   $("pd-note").textContent=p.status==="approved"?"This is on the calendar now"+(p.send_id&&items[p.send_id]?" on "+nice(items[p.send_id].date)+".":"."):
-    can?(isNew?"Approving adds it to the calendar on the target date. You can move or edit it there afterwards.":""):"Proposals are approved by "+approvers.map(function(a){return a.charAt(0).toUpperCase()+a.slice(1);}).join(" or ")+".";
+    can?(isNew?"Approving adds it to the calendar on the target date. You can move or edit it there afterwards.":""):"Requests are approved by "+approvers.map(function(a){return a.charAt(0).toUpperCase()+a.slice(1);}).join(" or ")+".";
   renderChat();
 }
 function openProposal(id){if(!proposals[id])return;if(!$("shade").hidden){$("shade").hidden=true;editingId=null;}
@@ -1191,9 +1195,9 @@ function initProps(){
     b.p_code=teamCode; $("p-submit").disabled=true;
     sb.rpc("add_proposal",b).then(function(r){
       $("p-submit").disabled=false;
-      if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Send it again.");}else toast("That proposal didn’t send. Try again.");return;}
+      if(r.error){if(badCode(r.error)){forgetCode();toast("The team code didn’t match. Send it again.");}else toast("That request didn’t send. Try again.");return;}
       proposals[r.data.id]=r.data; $("pformshade").hidden=true; render(); renderProps(); loadChanges();
-      toast("Proposal sent. It shows as Proposed on "+nice(r.data.target_date)+".");
+      toast("Request sent. It shows as Proposed on "+nice(r.data.target_date)+".");
     });
   });
 }

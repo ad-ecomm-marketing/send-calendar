@@ -229,9 +229,9 @@ create trigger comments_notify after insert on public.comments
 commit;
 ```
 
-## D. Proposed communications
+## D. Requests
 
-Adds the "Propose a communication" form, the Proposals list, and approve/decline.
+Adds the "Make a request" form, the Requests list, and approve/decline.
 Anyone can propose. Only the names in the `approvers` setting can approve or decline
 (this is matched on the name people use on the calendar, so it is a courtesy lock, not a security lock).
 New proposals email the same people as comments do, through the notifier in step C.
@@ -285,7 +285,7 @@ begin
     left(coalesce(p_summary, ''), 2000), coalesce(nullif(p_aud, ''), 'mpart'), left(coalesce(p_aud_label, ''), 60),
     nullif(p_date, '')::date)
   returning * into r;
-  insert into changes (at, who, detail) values (now(), r.requestor, 'proposed a communication: “' || r.title || '”');
+  insert into changes (at, who, detail) values (now(), r.requestor, 'made a request: “' || r.title || '”');
   return r;
 end $$;
 
@@ -313,12 +313,12 @@ begin
     insert into sends (id, "date", aud, title, note, sort, status, channel, divisions, kk_status, owner, updated_at, updated_by)
     values (sid, r.target_date, r.aud, r.title, left(r.summary, 4000), 0, 'planned', ch, 'all', '', r.requestor, now(), left(p_who, 40));
     update proposals set status = 'approved', decided_by = left(p_who, 40), decided_at = now(), send_id = sid where id = p_id returning * into r;
-    insert into changes (at, who, detail) values (now(), left(p_who, 40), 'approved the proposal “' || r.title || '” and added it on ' || to_char(r.target_date, 'Dy Mon FMDD'));
+    insert into changes (at, who, detail) values (now(), left(p_who, 40), 'approved the request “' || r.title || '” and added it on ' || to_char(r.target_date, 'Dy Mon FMDD'));
   else
     update proposals set status = p_status, decided_by = case when p_status = 'new' then null else left(p_who, 40) end,
       decided_at = case when p_status = 'new' then null else now() end where id = p_id returning * into r;
     insert into changes (at, who, detail) values (now(), left(p_who, 40),
-      case when p_status = 'declined' then 'declined' else 'reopened' end || ' the proposal “' || r.title || '”');
+      case when p_status = 'declined' then 'declined' else 'reopened' end || ' the request “' || r.title || '”');
   end if;
   return r;
 end $$;

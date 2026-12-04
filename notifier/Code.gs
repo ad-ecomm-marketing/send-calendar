@@ -43,9 +43,9 @@ function doPost(e) {
     const isProposal = d.kind === 'proposal';
     MailApp.sendEmail({
       to: to.join(','),
-      subject: isProposal ? who + ' proposed a communication: ' + title : who + ' commented on ' + title,
+      subject: isProposal ? who + ' made a request: ' + title : who + ' commented on ' + title,
       body: isProposal
-        ? who + ' proposed a communication: "' + title + '"\n\n' +
+        ? who + ' made a request: "' + title + '"\n\n' +
           'Request type: ' + String(d.req_type || '').slice(0, 60) + '\n' +
           'Audience: ' + String(d.audience || '').slice(0, 60) + '\n' +
           'Target date: ' + (d.date ? String(d.date).slice(0, 30) : 'Not set') + '\n\n' +
