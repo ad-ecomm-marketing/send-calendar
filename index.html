@@ -871,17 +871,19 @@ function renderTimeline(){
 }
 /* ---- Monday rundown: a ready-to-paste summary of this week ---- */
 function rundownText(){
-  var t=new Date(), mon=addDays(t,-((t.getDay()+6)%7)), sun=addDays(mon,6), a=key(mon), b=key(sun), out=[];
-  function day(k){var d=parse(k);return DOW[d.getDay()]+" "+SHORT[d.getMonth()]+" "+d.getDate();}
-  out.push("*This week from eCommerce Marketing ("+SHORT[mon.getMonth()]+" "+mon.getDate()+" to "+SHORT[sun.getMonth()]+" "+sun.getDate()+")*");
-  var going=list().filter(function(e){return e.date>=a&&e.date<=b&&!isMarker(e);}).sort(byDate);
-  out.push("","*Going out*");
-  if(!going.length)out.push("\u2022 Nothing scheduled this week");
-  going.forEach(function(e){var bits=[audLabel(e.aud)];if(!isEmail(e))bits.push(CH[chOf(e)]);out.push("\u2022 "+day(e.date)+": "+e.title+" ("+bits.filter(Boolean).join(", ")+")");});
-  var marks=list().filter(function(e){return e.date>=a&&e.date<=b&&isMarker(e);}).sort(byDate);
-  if(marks.length){out.push("","*Heads up*");marks.forEach(function(e){out.push("\u2022 "+day(e.date)+": "+(e.aud==="blackout"?"No sends ("+e.title+")":e.title+" (holiday)"));});}
+  var t=new Date(), mon=addDays(t,-((t.getDay()+6)%7)), sun=addDays(mon,6), a=key(mon), b=key(sun), out=[], last="";
+  var FULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  function day(k){var d=parse(k);return FULL[d.getDay()]+" "+(d.getMonth()+1)+"/"+d.getDate();}
+  out.push("Team","","Below you will find the details for our eCommerce communications for the week of "+(mon.getMonth()+1)+"/"+mon.getDate()+".","","Please let me know if you have any changes or updates for the week by noon today.");
+  var all=list().filter(function(e){return e.date>=a&&e.date<=b;}).sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:(isMarker(y)?1:0)-(isMarker(x)?1:0)||byDate(x,y);});
+  all.forEach(function(e){
+    if(e.date!==last){out.push("");last=e.date;}
+    var bits=[audLabel(e.aud)];if(!isEmail(e)&&!isMarker(e))bits.push(CH[chOf(e)]);bits=bits.filter(Boolean).join(", ");
+    out.push("\u2022 "+day(e.date)+" \u2013 "+(e.aud==="blackout"?"No sends ("+e.title+")":e.aud==="holiday"?e.title+" (holiday)":e.title+(bits?" ("+bits+")":"")));
+  });
+  if(!all.length)out.push("","\u2022 Nothing scheduled this week");
   var dr=list().filter(function(e){if(!needsDraft(e))return false;var du=draftDue(e.date);return du>=a&&du<=b;}).sort(function(x,y){return draftDue(x.date)<draftDue(y.date)?-1:1;});
-  if(dr.length){out.push("","*Drafts due for review*");dr.forEach(function(e){out.push("\u2022 "+day(draftDue(e.date))+": "+e.title+" (sends "+day(e.date)+")");});}
+  if(dr.length){out.push("","Drafts due for review this week:");dr.forEach(function(e){out.push("\u2022 "+day(draftDue(e.date))+" \u2013 "+e.title+" (sends "+day(e.date)+")");});}
   out.push("","Full calendar: "+location.origin+location.pathname);
   return out.join("\n");
 }
@@ -987,7 +989,7 @@ document.addEventListener("mouseout",function(ev){var b=ev.target.closest&&ev.ta
 window.addEventListener("scroll",function(){tip.hidden=true;},true);
 
 /* ---- click / drag ---- */
-document.addEventListener("click",function(ev){if(ev.target.closest("[data-rundown]")){copyText(rundownText(),"Rundown copied. Paste it into Slack.");return;}
+document.addEventListener("click",function(ev){if(ev.target.closest("[data-rundown]")){copyText(rundownText(),"Rundown copied. Paste it into Slack or an email.");return;}
   var op=ev.target.closest("[data-open]");if(op){$("tlshade").hidden=true;jumpTo(op.getAttribute("data-open"));return;}
   var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
   var sl=ev.target.closest(".slot");if(sl){openEditor(null);$("ftitle").textContent="Plan LinkedIn post";$("f-ch").value="linkedin";$("f-aud").value="public";$("f-title").value="LinkedIn post";$("f-date").value=sl.getAttribute("data-date");updAud();updWarn();$("f-title").select();return;}

@@ -432,32 +432,30 @@ $$;
 
 create or replace function public.send_rundown() returns text
 language plpgsql security definer set search_path = public as $$
-declare u text; mon date := date_trunc('week', (now() at time zone 'America/New_York'))::date; sun date; t text; r record; n integer := 0; bits text; ch text;
+declare u text; mon date := date_trunc('week', (now() at time zone 'America/New_York'))::date; sun date; t text; r record; n integer := 0; bits text; ch text; lastd date;
 begin
   sun := mon + 6;
-  t := '*This week from eCommerce Marketing (' || to_char(mon, 'Mon FMDD') || ' to ' || to_char(sun, 'Mon FMDD') || ')*' || E'\n\n*Going out*';
-  for r in select * from sends where "date" between mon and sun and aud not in ('blackout', 'holiday') order by "date", sort, title loop
+  t := 'Team' || E'\n\n' || 'Below you will find the details for our eCommerce communications for the week of ' || to_char(mon, 'FMMM/FMDD') || '.'
+    || E'\n\n' || 'Please let me know if you have any changes or updates for the week by noon today.';
+  for r in select * from sends where "date" between mon and sun order by "date", (aud in ('blackout', 'holiday')) desc, sort, title loop
     n := n + 1;
+    if lastd is distinct from r."date" then t := t || E'\n'; lastd := r."date"; end if;
     ch := case when r.aud = 'event' or r.channel = 'webinar' then 'Webinar / event' when r.channel = 'linkedin' then 'LinkedIn'
                when r.channel = 'web' then 'Website' when r.channel = 'dsc' then 'DSC post' when r.channel = 'other' then 'Other' else '' end;
     bits := concat_ws(', ', nullif(aud_name(r.aud), ''), nullif(ch, ''));
-    t := t || E'\n\u2022 ' || to_char(r."date", 'Dy Mon FMDD') || ': ' || r.title || case when bits <> '' then ' (' || bits || ')' else '' end;
+    t := t || E'\n• ' || to_char(r."date", 'FMDay FMMM/FMDD') || ' – ' ||
+      case when r.aud = 'blackout' then 'No sends (' || r.title || ')' when r.aud = 'holiday' then r.title || ' (holiday)'
+           else r.title || case when bits <> '' then ' (' || bits || ')' else '' end end;
   end loop;
-  if n = 0 then t := t || E'\n\u2022 Nothing scheduled this week'; end if;
-  n := 0;
-  for r in select * from sends where "date" between mon and sun and aud in ('blackout', 'holiday') order by "date", title loop
-    if n = 0 then t := t || E'\n\n*Heads up*'; end if;
-    n := n + 1;
-    t := t || E'\n\u2022 ' || to_char(r."date", 'Dy Mon FMDD') || ': ' || case when r.aud = 'blackout' then 'No sends (' || r.title || ')' else r.title || ' (holiday)' end;
-  end loop;
+  if n = 0 then t := t || E'\n\n• Nothing scheduled this week'; end if;
   n := 0;
   for r in select s.*, biz_before(s."date", 2) as due from sends s
            where s.channel = 'email' and s.aud not in ('event', 'blackout', 'holiday') and s.status in ('planned', 'drafting')
              and s."date" >= mon and biz_before(s."date", 2) between mon and sun
            order by biz_before(s."date", 2), s."date", s.title loop
-    if n = 0 then t := t || E'\n\n*Drafts due for review*'; end if;
+    if n = 0 then t := t || E'\n\n' || 'Drafts due for review this week:'; end if;
     n := n + 1;
-    t := t || E'\n\u2022 ' || to_char(r.due, 'Dy Mon FMDD') || ': ' || r.title || ' (sends ' || to_char(r."date", 'Dy Mon FMDD') || ')';
+    t := t || E'\n• ' || to_char(r.due, 'FMDay FMMM/FMDD') || ' – ' || r.title || ' (sends ' || to_char(r."date", 'FMDay FMMM/FMDD') || ')';
   end loop;
   t := t || E'\n\nFull calendar: ' || coalesce((select value from calendar_settings where key = 'calendar_url'), 'https://ad-ecomm-marketing.github.io/send-calendar/');
   select decrypted_secret into u from vault.decrypted_secrets where name = 'notify_webhook_url' limit 1;
@@ -466,8 +464,8 @@ begin
       url := u,
       headers := jsonb_build_object('Content-Type', 'application/json'),
       body := jsonb_build_object('kind', 'rundown',
-        'title', 'Monday rundown: ' || to_char(mon, 'Mon FMDD') || ' to ' || to_char(sun, 'Mon FMDD'),
-        'body', 'Paste this into Slack:' || E'\n\n' || t),
+        'title', 'Monday rundown: week of ' || to_char(mon, 'FMMM/FMDD'),
+        'body', 'Copy and paste the message below:' || E'\n\n' || t),
       timeout_milliseconds := 20000
     );
   end if;
