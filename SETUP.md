@@ -410,6 +410,9 @@ from the "Copy Monday rundown" link on the calendar.
 begin;
 create extension if not exists pg_cron with schema pg_catalog;
 
+-- A draft-for-review date can be moved by hand; empty means automatic (two business days before the send)
+alter table public.sends add column if not exists draft_date date;
+
 create or replace function public.biz_before(d date, n integer) returns date
 language plpgsql stable set search_path = public as $$
 declare x date := d; togo integer := n;
@@ -430,6 +433,40 @@ language sql immutable as $$
     when 'public' then 'Public / LinkedIn followers' else '' end;
 $$;
 
+create or replace function public.draft_due(d date, moved date) returns date
+language sql stable set search_path = public as $$
+  select case when moved is not null and moved < d then moved else biz_before(d, 2) end;
+$$;
+
+create or replace function public.set_draft_date(
+  p_id text, p_date text, p_who text default 'Someone', p_code text default ''
+) returns void
+language plpgsql security definer set search_path = public as $$
+declare t text; d date; nd date;
+begin
+  if not code_ok(p_code) then raise exception 'bad_code'; end if;
+  select title, "date" into t, d from sends where id = p_id;
+  if t is null then raise exception 'unknown item'; end if;
+  nd := nullif(p_date, '')::date;
+  if nd is not null and nd >= d then raise exception 'draft_after_send'; end if;
+  update sends set draft_date = nd, updated_at = now(), updated_by = left(coalesce(p_who, ''), 40) where id = p_id;
+  insert into changes (at, who, detail) values (now(), left(coalesce(nullif(p_who, ''), 'Someone'), 40),
+    case when nd is null then 'reset the draft review date for “' || t || '”'
+         else 'moved the draft review for “' || t || '” to ' || to_char(nd, 'Dy Mon FMDD') end);
+end $$;
+grant execute on function public.set_draft_date(text, text, text, text) to anon, authenticated;
+
+-- Moving a send to a new date puts its draft back on the automatic date
+create or replace function public.reset_draft_on_move() returns trigger
+language plpgsql as $$
+begin
+  if new.draft_date is not distinct from old.draft_date then new.draft_date := null; end if;
+  return new;
+end $$;
+drop trigger if exists sends_reset_draft on public.sends;
+create trigger sends_reset_draft before update on public.sends
+  for each row when (old."date" is distinct from new."date") execute function public.reset_draft_on_move();
+
 create or replace function public.send_rundown() returns text
 language plpgsql security definer set search_path = public as $$
 declare u text; mon date := date_trunc('week', (now() at time zone 'America/New_York'))::date; sun date; t text; r record; n integer := 0; bits text; ch text; lastd date;
@@ -449,10 +486,10 @@ begin
   end loop;
   if n = 0 then t := t || E'\n\n• Nothing scheduled this week'; end if;
   n := 0;
-  for r in select s.*, biz_before(s."date", 2) as due from sends s
+  for r in select s.*, draft_due(s."date", s.draft_date) as due from sends s
            where s.channel = 'email' and s.aud not in ('event', 'blackout', 'holiday') and s.status in ('planned', 'drafting')
-             and s."date" >= mon and biz_before(s."date", 2) between mon and sun
-           order by biz_before(s."date", 2), s."date", s.title loop
+             and s."date" >= mon and draft_due(s."date", s.draft_date) between mon and sun
+           order by draft_due(s."date", s.draft_date), s."date", s.title loop
     if n = 0 then t := t || E'\n\n' || 'Drafts due for review this week:'; end if;
     n := n + 1;
     t := t || E'\n• ' || to_char(r.due, 'FMDay FMMM/FMDD') || ' – ' || r.title || ' (sends ' || to_char(r."date", 'FMDay FMMM/FMDD') || ')';
