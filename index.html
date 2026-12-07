@@ -869,7 +869,7 @@ function approveBy(k){return bizBefore(k,1);}
 function needsDraft(e){return isSend(e)&&isEmail(e)&&["planned","drafting"].indexOf(stOf(e))>-1;}
 function draftsOn(k){if(kkOnly)return [];return list().filter(function(e){return needsDraft(e)&&visible(e)&&draftDueOf(e)===k;}).sort(byDate);}
 function draftHtml(e){var late=draftDueOf(e)<key(new Date());
-  return '<button type="button" class="draftev'+(late?' late':'')+'" data-open="'+esc(e.id)+'" data-draft="'+esc(e.id)+'"'+(hasDraft?' draggable="true"':'')+'><span class="ch">Draft for review'+(late?' \u00b7 overdue':'')+(draftMoved(e)?' \u00b7 moved':'')+'</span>'+esc(e.title)+'<small>Sends '+esc(nice(e.date))+'</small></button>';}
+  return '<button type="button" class="draftev'+(late?' late':'')+'" data-open="'+esc(e.id)+'" data-draft="'+esc(e.id)+'"'+(hasDraft?' draggable="true"':'')+'><span class="ch">Draft for review'+(late?' \u00b7 overdue':'')+'</span>'+esc(e.title)+'<small>Sends '+esc(nice(e.date))+'</small></button>';}
 function draftRow(e){var d=parse(draftDueOf(e));
   return '<button type="button" class="wki dr" data-open="'+esc(e.id)+'"><span class="wd">'+DOW[d.getDay()]+' '+d.getDate()+'</span><i class="sw" style="border:1px dashed var(--stone);background:var(--soft)"></i><span class="wt">Draft for review: '+esc(e.title)+'<small>sends '+esc(nice(e.date))+'</small></span></button>';}
 function extraCount(k){return propsOnDay(k).length+draftsOn(k).length;}
