@@ -289,6 +289,21 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
 #pform{width:min(580px,100%)}
 .reqnote{margin:0;font-size:.92rem;line-height:1.45;background:var(--warnbg);border-left:4px solid var(--gold);border-radius:6px;padding:10px 12px;color:var(--fg)}
 .reqnote a{color:var(--green);text-decoration:underline}
+.draftev{display:block;width:100%;text-align:left;font-family:inherit;font-size:.86rem;line-height:1.3;padding:4px 8px;border-radius:4px;background:var(--soft);color:var(--fg);border:1px dashed var(--stone);border-left:4px solid var(--stone);cursor:pointer;overflow-wrap:anywhere}
+.draftev .ch{display:block;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.draftev small{display:block;font-size:.8em;color:var(--muted)}
+.draftev.late{border-color:var(--blockfg)}.draftev.late .ch{color:var(--blockfg)}
+.aday .draftev{font-size:.95rem}
+.wki.dr .wt{color:var(--muted)}
+.wkbox h3 .linkbtn{margin-left:auto;font-family:var(--body);font-size:.82rem;font-weight:600}
+.tl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tl th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+.tl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tl tr[data-open]{cursor:pointer}.tl tr[data-open]:hover{background:var(--soft)}
+.tl .late{color:var(--blockfg);font-weight:700}
+.tl small{display:block;color:var(--muted)}
+#tlshade .panel{width:min(760px,100%)}
+.tlwrap{max-height:55vh;overflow:auto}
 .cell{cursor:pointer}
 .cell .ev,.cell .slot{cursor:pointer}
 .dnum{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -366,6 +381,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <button class="pill" type="button" id="mineBtn" aria-pressed="false" hidden>Mine</button>
     <button class="pill alert" type="button" id="unreadBtn" hidden></button>
     <button class="pill" type="button" id="propsBtn" hidden>Requests</button>
+    <button class="pill" type="button" id="tlBtn">Review timeline</button>
     <button class="btn ftoggle" type="button" id="fToggle" aria-expanded="false" aria-controls="legend">Filters <span class="n" id="fCount" hidden></span></button>
     <input class="search" id="search" type="search" placeholder="Search titles, topics, owners" aria-label="Search the calendar" autocomplete="off">
   </div>
@@ -394,7 +410,7 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
   </div>
   <details class="help"><summary>How to use</summary>
   <p class="hint phonehint">Tap a date to add something on that day. Tap an item to edit it or comment on it. Tap Filters to narrow by audience or channel.</p>
-  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Want something sent? Click Make a request; it shows as Proposed until it’s reviewed.</p>
+  <p class="hint deskhint">Click a date to add something on that day. Click an item to edit it or comment on it. Drag to move it. Click a color to filter. To point a teammate at one item, open it and click Copy link. Want something sent? Click Make a request; it shows as Proposed until it’s reviewed. Every email shows a “Draft for review” marker two business days before it sends; Review timeline lists them all.</p>
   </details>
 
   <section class="overview" id="overview" aria-label="Coming up"></section>
@@ -504,6 +520,18 @@ kbd{font-family:inherit;font-size:.8rem;border:1px solid var(--line);border-bott
     <p class="chint" id="c-hint">Enter to send, Shift+Enter for a new line.</p>
    </section>
   </form>
+</div>
+
+<div class="shade" id="tlshade" hidden>
+  <div class="panel" role="dialog" aria-label="Review timeline">
+    <h2>Review timeline</h2>
+    <p class="lead">Every email gets the same review window. The draft is due for review two business days before it sends, and approval is due the business day before. For a Thursday send: draft by end of day Tuesday, approved Wednesday, sent Thursday. No same-day approval requests.</p>
+    <div class="tlwrap"><table class="tl"><thead><tr><th>Email</th><th>Draft for review</th><th>Approve by</th><th>Sends</th></tr></thead><tbody id="tl-body"></tbody></table></div>
+    <div class="row">
+      <span class="spacer"></span>
+      <button class="btn" id="tl-close" type="button">Close</button>
+    </div>
+  </div>
 </div>
 
 <div class="shade" id="pformshade" hidden>
@@ -794,16 +822,16 @@ function render(){
     var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k=key(d);
     var cls=["cell"]; if(d.getMonth()!==m)cls.push("out"); if(d.getDay()===0||d.getDay()===6)cls.push("wk");
     var blk=isBlackout(k), hol=isHoliday(k); if(blk)cls.push("blk"); else if(hol)cls.push("hol"); if(k===today)cls.push("today");
-    if((d.getDay()===0||d.getDay()===6)&&(onDay(k).length||propsOnDay(k).length))wkBusy=true;
-    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':hol?'<span class="tag hol">Holiday</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+propsOnDay(k).map(propHtml).join("")+'</div>';
+    if((d.getDay()===0||d.getDay()===6)&&(onDay(k).length||extraCount(k)))wkBusy=true;
+    h+='<div class="'+cls.join(" ")+'" data-date="'+k+'"><div class="num"><button type="button" class="dnum" data-date="'+k+'" aria-label="Add something on '+nice(k)+'"><b>'+d.getDate()+'</b><span class="plus" aria-hidden="true">+ Add</span></button>'+(blk?'<span class="tag">No sends</span>':hol?'<span class="tag hol">Holiday</span>':'')+'</div>'+onDay(k).map(evHtml).join("")+linkedinSlot(k)+extraOn(k)+'</div>';
   }
   $("grid").innerHTML=h; $("grid").classList.toggle("slimwk",!wkBusy);
   var a="";
   for(var dd=1;dd<=last.getDate();dd++){
     var dt=new Date(y,m,dd), kk=key(dt), l=onDay(kk), wd=dt.getDay();
-    var ac="aday"+(isBlackout(kk)?" blk":isHoliday(kk)?" hol":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length||propsOnDay(kk).length?"":" empty");
+    var ac="aday"+(isBlackout(kk)?" blk":isHoliday(kk)?" hol":"")+(wd===0||wd===6?" wk":"")+(kk===today?" today":"")+(l.length||extraCount(kk)?"":" empty");
     a+='<div class="'+ac+'" data-date="'+kk+'"><div class="d" role="button" tabindex="0" aria-label="Add something on '+nice(kk)+'">'+DOW[wd]+'<small>'+(m+1)+'/'+dd+'</small>'+(l.length||linkedinSlot(kk)?'<span class="plus">+ Add</span>':'')+'</div><div class="list">'+
-      (l.length||linkedinSlot(kk)||propsOnDay(kk).length?l.map(evHtml).join("")+linkedinSlot(kk)+propsOnDay(kk).map(propHtml).join(""):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
+      (l.length||linkedinSlot(kk)||extraCount(kk)?l.map(evHtml).join("")+linkedinSlot(kk)+extraOn(kk):'<button type="button" class="addday" data-date="'+kk+'" aria-label="Add an email on '+nice(kk)+'">+ Add</button>')+'</div></div>';
   }
   $("agenda").innerHTML=a||'<div class="empty">No emails'+(kkOnly?' needing IESD approval':filter.length?' for this audience':'')+' in '+NAMES[m]+'.</div>';
   renderFilter(); renderOverview(); renderSearch();
@@ -815,6 +843,51 @@ function wkRow(e,wide){
   var when=wide?nice(e.date)+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():""):DOW[d.getDay()]+" "+d.getDate();
   return '<button type="button" class="wki'+(wide?' wide':'')+(isSend(e)&&stOf(e)==="sent"?' done':'')+(isMarker(e)?' mark':'')+'" data-open="'+esc(e.id)+'"><span class="wd">'+esc(when)+'</span><i class="sw '+a.cls+'"></i><span class="wt">'+esc(e.title)+(isMarker(e)&&a.label?'<small>'+esc(a.label)+'</small>':bits.length?'<small>'+esc(bits.join(" \u00b7 "))+'</small>':'')+'</span></button>';
 }
+/* ---- review timeline: every email's draft is due for review 2 business days before it sends ---- */
+function bizBefore(k,n){var d=parse(k);while(n>0){d=addDays(d,-1);var w=d.getDay();if(w!==0&&w!==6&&!isHoliday(key(d)))n--;}return key(d);}
+function draftDue(k){return bizBefore(k,2);}
+function approveBy(k){return bizBefore(k,1);}
+function needsDraft(e){return isSend(e)&&isEmail(e)&&["planned","drafting"].indexOf(stOf(e))>-1;}
+function draftsOn(k){if(kkOnly)return [];return list().filter(function(e){return needsDraft(e)&&visible(e)&&draftDue(e.date)===k;}).sort(byDate);}
+function draftHtml(e){var late=draftDue(e.date)<key(new Date());
+  return '<button type="button" class="draftev'+(late?' late':'')+'" data-open="'+esc(e.id)+'"><span class="ch">Draft for review'+(late?' \u00b7 overdue':'')+'</span>'+esc(e.title)+'<small>Sends '+esc(nice(e.date))+'</small></button>';}
+function draftRow(e){var d=parse(draftDue(e.date));
+  return '<button type="button" class="wki dr" data-open="'+esc(e.id)+'"><span class="wd">'+DOW[d.getDay()]+' '+d.getDate()+'</span><i class="sw" style="border:1px dashed var(--stone);background:var(--soft)"></i><span class="wt">Draft for review: '+esc(e.title)+'<small>sends '+esc(nice(e.date))+'</small></span></button>';}
+function extraCount(k){return propsOnDay(k).length+draftsOn(k).length;}
+function extraOn(k){return propsOnDay(k).map(propHtml).join("")+draftsOn(k).map(draftHtml).join("");}
+function renderTimeline(){
+  var td=key(new Date()), body=$("tl-body"); body.innerHTML="";
+  var l=list().filter(function(e){return isSend(e)&&isEmail(e)&&e.date>=td;}).sort(byDate).slice(0,40);
+  if(!l.length){body.innerHTML='<tr><td colspan="4">No upcoming emails.</td></tr>';return;}
+  l.forEach(function(e){
+    var done=["review","approved","sent"].indexOf(stOf(e))>-1, du=draftDue(e.date), ap=approveBy(e.date), tr=document.createElement("tr"); tr.setAttribute("data-open",e.id);
+    function td2(t,sub,cls){var c=document.createElement("td");c.textContent=t;if(cls)c.className=cls;if(sub){var sm=document.createElement("small");sm.textContent=sub;c.appendChild(sm);}tr.appendChild(c);}
+    td2(e.title,[audLabel(e.aud),e.owner?"Owner: "+e.owner:""].filter(Boolean).join(" \u00b7 "));
+    td2(nice(du),done?STATUS[stOf(e)]:(du<td?"Overdue":du===td?"Due today":""),!done&&du<td?"late":"");
+    td2(nice(ap),stOf(e)==="approved"?"Approved":(ap<td?"Overdue":""),stOf(e)!=="approved"&&ap<td?"late":"");
+    td2(nice(e.date)+(parse(e.date).getFullYear()!==new Date().getFullYear()?" "+parse(e.date).getFullYear():""),"");
+    body.appendChild(tr);
+  });
+}
+/* ---- Monday rundown: a ready-to-paste summary of this week ---- */
+function rundownText(){
+  var t=new Date(), mon=addDays(t,-((t.getDay()+6)%7)), sun=addDays(mon,6), a=key(mon), b=key(sun), out=[];
+  function day(k){var d=parse(k);return DOW[d.getDay()]+" "+SHORT[d.getMonth()]+" "+d.getDate();}
+  out.push("*This week from eCommerce Marketing ("+SHORT[mon.getMonth()]+" "+mon.getDate()+" to "+SHORT[sun.getMonth()]+" "+sun.getDate()+")*");
+  var going=list().filter(function(e){return e.date>=a&&e.date<=b&&!isMarker(e);}).sort(byDate);
+  out.push("","*Going out*");
+  if(!going.length)out.push("\u2022 Nothing scheduled this week");
+  going.forEach(function(e){var bits=[audLabel(e.aud)];if(!isEmail(e))bits.push(CH[chOf(e)]);out.push("\u2022 "+day(e.date)+": "+e.title+" ("+bits.filter(Boolean).join(", ")+")");});
+  var marks=list().filter(function(e){return e.date>=a&&e.date<=b&&isMarker(e);}).sort(byDate);
+  if(marks.length){out.push("","*Heads up*");marks.forEach(function(e){out.push("\u2022 "+day(e.date)+": "+(e.aud==="blackout"?"No sends ("+e.title+")":e.title+" (holiday)"));});}
+  var dr=list().filter(function(e){if(!needsDraft(e))return false;var du=draftDue(e.date);return du>=a&&du<=b;}).sort(function(x,y){return draftDue(x.date)<draftDue(y.date)?-1:1;});
+  if(dr.length){out.push("","*Drafts due for review*");dr.forEach(function(e){out.push("\u2022 "+day(draftDue(e.date))+": "+e.title+" (sends "+day(e.date)+")");});}
+  out.push("","Full calendar: "+location.origin+location.pathname);
+  return out.join("\n");
+}
+function copyText(t,msg){var done=function(){toast(msg);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){toast("Copy didn’t work in this browser.");});
+  else{var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");done();}catch(e){toast("Copy didn’t work in this browser.");}x.remove();}}
 function renderOverview(){
   var t=new Date(), td=key(t), lim=key(addDays(t,21)), h="";
   var due=list().filter(function(e){var s=kellyState(e);return e.date>=td&&e.date<=lim&&stOf(e)!=="sent"&&(s==="needed"||s==="redo"||s==="requested");}).sort(byDate);
@@ -824,7 +897,10 @@ function renderOverview(){
   h+='<div class="weeks">'+[0,7].map(function(off,i){
     var a=addDays(mon,off), b=addDays(mon,off+6), ka=key(a), kb=key(b);
     var l=list().filter(function(e){return e.date>=ka&&e.date<=kb&&visible(e);}).sort(byDate);
-    return '<div class="wkbox"><h3>'+(i?"Next week":"This week")+'<small>'+SHORT[a.getMonth()]+' '+a.getDate()+' to '+SHORT[b.getMonth()]+' '+b.getDate()+'</small></h3>'+(l.length?l.map(function(e){return wkRow(e,false);}).join(""):'<p class="wkempty">Nothing scheduled.</p>')+'</div>';
+    var rows=l.map(function(e){return {d:e.date,o:1,h:wkRow(e,false)};}).concat(
+      list().filter(function(e){if(!needsDraft(e)||!visible(e))return false;var du=draftDue(e.date);return du>=ka&&du<=kb;}).map(function(e){return {d:draftDue(e.date),o:0,h:draftRow(e)};}))
+      .sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.o-y.o;});
+    return '<div class="wkbox"><h3>'+(i?"Next week":"This week")+'<small>'+SHORT[a.getMonth()]+' '+a.getDate()+' to '+SHORT[b.getMonth()]+' '+b.getDate()+'</small>'+(i?'':'<button type="button" class="linkbtn" data-rundown="1">Copy Monday rundown</button>')+'</h3>'+(rows.length?rows.map(function(r){return r.h;}).join(""):'<p class="wkempty">Nothing scheduled.</p>')+'</div>';
   }).join("")+'</div>';
   $("overview").innerHTML=h;
 }
@@ -911,7 +987,8 @@ document.addEventListener("mouseout",function(ev){var b=ev.target.closest&&ev.ta
 window.addEventListener("scroll",function(){tip.hidden=true;},true);
 
 /* ---- click / drag ---- */
-document.addEventListener("click",function(ev){var op=ev.target.closest("[data-open]");if(op){jumpTo(op.getAttribute("data-open"));return;}
+document.addEventListener("click",function(ev){if(ev.target.closest("[data-rundown]")){copyText(rundownText(),"Rundown copied. Paste it into Slack.");return;}
+  var op=ev.target.closest("[data-open]");if(op){$("tlshade").hidden=true;jumpTo(op.getAttribute("data-open"));return;}
   var b=ev.target.closest(".ev");if(b){tip.hidden=true;openEditor(b.getAttribute("data-id"));return;}
   var sl=ev.target.closest(".slot");if(sl){openEditor(null);$("ftitle").textContent="Plan LinkedIn post";$("f-ch").value="linkedin";$("f-aud").value="public";$("f-title").value="LinkedIn post";$("f-date").value=sl.getAttribute("data-date");updAud();updWarn();$("f-title").select();return;}
   var ad=ev.target.closest(".addday,.dnum");if(ad){addOn(ad.getAttribute("data-date"));return;}
@@ -985,7 +1062,7 @@ function redo(){
   applyState(a.id,a.after,"redid a change: "+describe(a.before,a.after)); undoStack.push(a); toast("Redone");
 }
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape"){if(!$("codeshade").hidden)$("codeshade").hidden=true;else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("pformshade").hidden)$("pformshade").hidden=true;else if(!$("propshade").hidden)closeProposal();else if(!$("plistshade").hidden)$("plistshade").hidden=true;else if(!$("shade").hidden)closeEditor();else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
+  if(ev.key==="Escape"){if(!$("codeshade").hidden)$("codeshade").hidden=true;else if(!$("nameshade").hidden)$("nameshade").hidden=true;else if(!$("tlshade").hidden)$("tlshade").hidden=true;else if(!$("pformshade").hidden)$("pformshade").hidden=true;else if(!$("propshade").hidden)closeProposal();else if(!$("plistshade").hidden)$("plistshade").hidden=true;else if(!$("shade").hidden)closeEditor();else if(!$("drawer").hidden)$("drawer").hidden=true;return;}
   if(!(ev.ctrlKey||ev.metaKey))return;
   var t=ev.target, tag=(t&&t.tagName||"").toLowerCase();
   if(tag==="input"||tag==="select"||tag==="textarea"||!$("shade").hidden||!$("nameshade").hidden||!$("codeshade").hidden||!$("pformshade").hidden||!$("propshade").hidden||!$("plistshade").hidden)return;
@@ -1178,6 +1255,9 @@ function openPropose(){
   $("pformshade").hidden=false;$("p-title").focus();
 }
 function initProps(){
+  $("tlBtn").onclick=function(){renderTimeline();$("tlshade").hidden=false;};
+  $("tl-close").onclick=function(){$("tlshade").hidden=true;};
+  $("tlshade").addEventListener("mousedown",function(ev){if(ev.target===$("tlshade"))$("tlshade").hidden=true;});
   $("proposeBtn").onclick=openPropose; $("pl-new").onclick=openPropose;
   $("propsBtn").onclick=function(){renderProps();$("plistshade").hidden=false;};
   $("pl-close").onclick=function(){$("plistshade").hidden=true;};
