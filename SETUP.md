@@ -398,3 +398,91 @@ To change who can approve, run this with the new names:
 ```sql
 update public.calendar_settings set value = 'Dillon, Caroline' where key = 'approvers';
 ```
+
+## E. Monday rundown email
+
+Every Monday at 8:00 AM Eastern (9:00 AM during daylight saving time), the database emails a ready-to-paste
+summary of the week: what is going out, no-send days, and which drafts are due for review.
+It goes only to the address in the notifier script's `RUNDOWN_TO` line. The same text is available any time
+from the "Copy Monday rundown" link on the calendar.
+
+```sql
+begin;
+create extension if not exists pg_cron with schema pg_catalog;
+
+create or replace function public.biz_before(d date, n integer) returns date
+language plpgsql stable set search_path = public as $$
+declare x date := d; togo integer := n;
+begin
+  while togo > 0 loop
+    x := x - 1;
+    if extract(isodow from x) < 6 and not exists (select 1 from sends where "date" = x and aud = 'holiday') then togo := togo - 1; end if;
+  end loop;
+  return x;
+end $$;
+
+create or replace function public.aud_name(k text) returns text
+language sql immutable as $$
+  select case k when 'nonad' then 'Non-AD Supplier Prospects' when 'adsup' then 'AD Supplier Prospects'
+    when 'suppliers' then 'Supplier Participants' when 'mprosp' then 'Member Prospects'
+    when 'mpart' then 'Member Participants' when 'members' then 'Member Participants'
+    when 'sprov' then 'Service Providers' when 'assoc' then 'AD Associates'
+    when 'public' then 'Public / LinkedIn followers' else '' end;
+$$;
+
+create or replace function public.send_rundown() returns text
+language plpgsql security definer set search_path = public as $$
+declare u text; mon date := date_trunc('week', (now() at time zone 'America/New_York'))::date; sun date; t text; r record; n integer := 0; bits text; ch text;
+begin
+  sun := mon + 6;
+  t := '*This week from eCommerce Marketing (' || to_char(mon, 'Mon FMDD') || ' to ' || to_char(sun, 'Mon FMDD') || ')*' || E'\n\n*Going out*';
+  for r in select * from sends where "date" between mon and sun and aud not in ('blackout', 'holiday') order by "date", sort, title loop
+    n := n + 1;
+    ch := case when r.aud = 'event' or r.channel = 'webinar' then 'Webinar / event' when r.channel = 'linkedin' then 'LinkedIn'
+               when r.channel = 'web' then 'Website' when r.channel = 'dsc' then 'DSC post' when r.channel = 'other' then 'Other' else '' end;
+    bits := concat_ws(', ', nullif(aud_name(r.aud), ''), nullif(ch, ''));
+    t := t || E'\n\u2022 ' || to_char(r."date", 'Dy Mon FMDD') || ': ' || r.title || case when bits <> '' then ' (' || bits || ')' else '' end;
+  end loop;
+  if n = 0 then t := t || E'\n\u2022 Nothing scheduled this week'; end if;
+  n := 0;
+  for r in select * from sends where "date" between mon and sun and aud in ('blackout', 'holiday') order by "date", title loop
+    if n = 0 then t := t || E'\n\n*Heads up*'; end if;
+    n := n + 1;
+    t := t || E'\n\u2022 ' || to_char(r."date", 'Dy Mon FMDD') || ': ' || case when r.aud = 'blackout' then 'No sends (' || r.title || ')' else r.title || ' (holiday)' end;
+  end loop;
+  n := 0;
+  for r in select s.*, biz_before(s."date", 2) as due from sends s
+           where s.channel = 'email' and s.aud not in ('event', 'blackout', 'holiday') and s.status in ('planned', 'drafting')
+             and s."date" >= mon and biz_before(s."date", 2) between mon and sun
+           order by biz_before(s."date", 2), s."date", s.title loop
+    if n = 0 then t := t || E'\n\n*Drafts due for review*'; end if;
+    n := n + 1;
+    t := t || E'\n\u2022 ' || to_char(r.due, 'Dy Mon FMDD') || ': ' || r.title || ' (sends ' || to_char(r."date", 'Dy Mon FMDD') || ')';
+  end loop;
+  t := t || E'\n\nFull calendar: ' || coalesce((select value from calendar_settings where key = 'calendar_url'), 'https://ad-ecomm-marketing.github.io/send-calendar/');
+  select decrypted_secret into u from vault.decrypted_secrets where name = 'notify_webhook_url' limit 1;
+  if coalesce(u, '') <> '' then
+    perform net.http_post(
+      url := u,
+      headers := jsonb_build_object('Content-Type', 'application/json'),
+      body := jsonb_build_object('kind', 'rundown',
+        'title', 'Monday rundown: ' || to_char(mon, 'Mon FMDD') || ' to ' || to_char(sun, 'Mon FMDD'),
+        'body', 'Paste this into Slack:' || E'\n\n' || t),
+      timeout_milliseconds := 20000
+    );
+  end if;
+  return t;
+end $$;
+
+revoke execute on function public.send_rundown() from public, anon, authenticated;
+
+select cron.unschedule(jobid) from cron.job where jobname = 'monday-rundown';
+select cron.schedule('monday-rundown', '0 13 * * 1', 'select public.send_rundown()');
+commit;
+```
+
+To stop the Monday email:
+
+```sql
+select cron.unschedule(jobid) from cron.job where jobname = 'monday-rundown';
+```

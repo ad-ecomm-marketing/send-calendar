@@ -10,12 +10,22 @@
  */
 const NOTIFY_TO = 'Name=person@example.com, Other Name=other@example.com';
 const COPY_SELF = '';  // names (comma separated) who also get their own comments
+const RUNDOWN_TO = 'person@example.com';  // who gets the Monday rundown email
 const CALENDAR_URL = 'https://ad-ecomm-marketing.github.io/send-calendar/';
 const DAILY_LIMIT = 60;
 
 function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.kind === 'rundown') {
+      MailApp.sendEmail({
+        to: RUNDOWN_TO,
+        subject: String(d.title || 'Monday rundown').slice(0, 150),
+        body: String(d.body || '').slice(0, 8000),
+        name: 'eCommerce Send Calendar'
+      });
+      return out('sent');
+    }
     const who = String(d.who || 'Someone').slice(0, 40);
     const body = String(d.body || '').slice(0, 2000);
     const title = String(d.title || 'a calendar item').slice(0, 120);
